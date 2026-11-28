@@ -85,9 +85,9 @@ def parse_verse(raw):
     s = re.sub(r'<span class="mam-spi-invnun">׆</span>', lambda m: keep(["n"]), s)
     s = s.replace("<br>", " ")
     s = s.replace("&nbsp;", " ").replace("&thinsp;", " ")
-    if re.search(r"<(?!/?(big|small)>)", s):
-        raise ValueError("unhandled markup: " + s)
     s = html.unescape(s)
+    if re.search(r"<(?!/?(big|small)>)", s):   # after unescaping, so &lt;tag&gt; is caught too
+        raise ValueError("unhandled markup: " + s)
     toks = []
     for w in s.split():
         m = re.fullmatch("\x01(\\d+)\x01", w)
@@ -96,7 +96,7 @@ def parse_verse(raw):
             toks[-1] = ["k", toks[-1][1] + w, toks[-1][2] + w] + toks[-1][3:]
             continue
         toks.append(specials[int(m.group(1))] if m else w)
-    if "\x01" in s.replace("\x01", "", 0) and any(isinstance(t, str) and "\x01" in t for t in toks):
+    if any(isinstance(t, str) and "\x01" in t for t in toks):
         raise ValueError("special token glued to a word: " + raw)
     return toks
 
@@ -139,7 +139,13 @@ def verse_tropes(tokens):
         if isinstance(tok, str):
             t = word_trope(tok, nxt)
         elif tok[0] == "k":
-            t = word_trope(tok[2], nxt)
+            # a qere can be two words (Gen 30:11 בָּ֣א גָ֑ד): each gets its own trope
+            parts = tok[2].split()
+            for j, part in enumerate(parts):
+                pt = word_trope(part, nxt if j == len(parts) - 1 else None)
+                if pt:
+                    out.append((i, pt))
+            continue
         else:
             continue
         if t:
