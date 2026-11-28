@@ -1,7 +1,8 @@
 """Download everything the build needs into build/ (not committed).
 
   build/raw/      Torah text (Sefaria API, "Miqra according to the Masorah"), hebcal aliyot
-  build/fontsrc/  Ezra SIL 2.51 and Culmus 0.140 (for Stam Ashkenaz CLM)
+  build/fontsrc/  Ezra SIL 2.51, Noto Serif Hebrew 2.004 (curved te'amim) and
+                  Culmus 0.140 (for Stam Ashkenaz CLM)
 
 Then:  python tools/build_data.py && python tools/build_fonts.py && python tools/qa_fonts.py
 """
@@ -38,6 +39,10 @@ def main():
     print("font: Ezra SIL 2.51")
     zipfile.ZipFile(io.BytesIO(get("https://software.sil.org/downloads/r/ezra/EzraSIL-2.51.zip"))).extractall(
         os.path.join(FONTSRC, "ezra"))
+    print("font: Noto Serif Hebrew 2.004")
+    zipfile.ZipFile(io.BytesIO(get(
+        "https://github.com/notofonts/hebrew/releases/download/NotoSerifHebrew-v2.004/NotoSerifHebrew-v2.004.zip"))
+    ).extractall(os.path.join(FONTSRC, "noto"))
     print("font: Culmus 0.140")
     tarfile.open(fileobj=io.BytesIO(get(
         "https://sourceforge.net/projects/culmus/files/culmus/0.140/culmus-0.140.tar.gz/download")),
