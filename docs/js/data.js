@@ -14,7 +14,8 @@ export const meta = () => getJSON('data/parashot.json');
 export const tropeData = () => getJSON('data/trope.json');
 export const book = id => getJSON(`data/books/${id}.json`);
 
-export const ALIYAH_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי'];
+export const ALIYAH_HE = ['רִאשׁוֹן', 'שֵׁנִי', 'שְׁלִישִׁי', 'רְבִיעִי', 'חֲמִישִׁי', 'שִׁשִּׁי', 'שְׁבִיעִי'];
+export const MAFTIR_HE = 'מַפְטִיר';
 
 const fmt = r => (r[0] === r[2] ? `${r[0]}:${r[1]}–${r[3]}` : `${r[0]}:${r[1]}–${r[2]}:${r[3]}`);
 export const rangeLabel = (bookName, r) => `${bookName} ${fmt(r)}`;
@@ -79,7 +80,7 @@ export async function resolve(state) {
     sub = `Aliyah ${a} · ${ALIYAH_HE[+a - 1]}`;
   } else if (a === 'm' && p.maftir) {
     range = p.maftir;
-    sub = 'Maftir · מפטיר';
+    sub = `Maftir · ${MAFTIR_HE}`;
   } else if (/^w[1-3]$/.test(a) && p.weekday) {
     range = p.weekday[+a[1] - 1];
     sub = `Weekday (Mon/Thu) aliyah ${a[1]}`;
