@@ -4,6 +4,7 @@ import { FONTS, comboSlice, phraseText, placeholderSeq, namesHe, namesEn, esc, r
 
 let drillSeed = Date.now() % 100000;
 let drillOffset = 0;
+let drillReading = '';
 
 export function occurrences(sel) {
   const occ = [];
@@ -97,7 +98,7 @@ function generateVerse(T, allowed, rnd) {
 function lineHTML(i, line, TM, T, fontCls, safe) {
   const names = line.combos.map(k => `<span class="phr">${namesHe(T.combos[k].seq, TM)}</span>`).join(' <span aria-hidden="true">|</span> ');
   const en = line.combos.map(k => esc(namesEn(T.combos[k].seq, TM))).join(' &nbsp;|&nbsp; ');
-  const words = line.words ? `<div class="words ${safe ? 'f-chumash-safe' : ''}">${line.words}</div><div class="ref">${esc(line.ref)}</div>` : '';
+  const words = line.words ? `<div class="words ${safe ? 'f-chumash-safe' : 'f-chumash'}">${line.words}</div><div class="ref">${esc(line.ref)}</div>` : '';
   return `<div class="drill-line" data-i="${i}">
     <div class="num">${i + 1}</div>
     <div><div class="heb ${fontCls}">${line.trope}</div>
@@ -107,7 +108,9 @@ function lineHTML(i, line, TM, T, fontCls, safe) {
 
 export function renderDrill(sel, T, state, opts = {}) {
   if (opts.newSet) { drillSeed = (drillSeed * 7 + 13) % 1000003; drillOffset += +document.getElementById('drill-count').value; }
-  if (opts.reset) drillOffset = 0;
+  const readingKey = `${sel.book.id}:${sel.range.join(',')}`;
+  if (opts.reset || readingKey !== drillReading) drillOffset = 0;
+  drillReading = readingKey;
   const TM = tropeMap(T);
   const source = document.getElementById('drill-source').value;
   const n = +document.getElementById('drill-count').value;

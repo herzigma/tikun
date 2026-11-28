@@ -33,7 +33,7 @@ function flowHTML(sel, fontKey, safe) {
       else html += '<span class="setuma"></span>';
     }
     html += words.join(' ') + ' ';
-    cur.push(html);
+    if (html.trim()) cur.push(html);
   }
   if (cur.length) paras.push(cur.join(''));
   return `<div class="heb ${FONTS[fontKey].cls(safe)}">${paras.map(p => `<p>${p}</p>`).join('')}</div>`;

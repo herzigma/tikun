@@ -281,7 +281,7 @@ def divine_name_fea(font, hyphen):
     NONPREFIX = fea_class([n for n in glyph_names(font, LETTERS) if n not in PREFIX[1:-1].split()])
     SPACE = cm[0x20]
     HET = g(0x05D7)
-    KAF, BET, FNUN, MAQAF = g(0x05DB), g(0x05D1), g(0x05DF), g(0x05BE)
+    KAF, BET, FNUN, MAQAF, TAV = g(0x05DB), g(0x05D1), g(0x05DF), g(0x05BE), g(0x05EA)
     # temporary clones
     clones = {"L.c": L, "N.c": N, "Y.c": Y, "H.c": H}
     return clones, f"""
@@ -305,8 +305,10 @@ lookup NAMES_PLAIN {{
   lookupflag IgnoreMarks;
   sub {Y} {H}' lookup TOQOF {V}' {H}' lookup TOQOF;          # YHVH
   sub {A} {L} {H}' lookup TOQOF {Y};                         # Elohim family
-  ignore sub @LET {A}' {L} {V} {H};
-  ignore sub {A}' {L} {V} {H} @LET;
+  sub {A} {L} {V} {H}' lookup TOQOF {Y};                      # plene Elohim (outside the Torah)
+  ignore sub @LET @LET {A} {L} {V} {H}';                       # whole word, optional prefix
+  ignore sub @NONPREFIX {A} {L} {V} {H}';
+  ignore sub {A} {L} {V} {H}' @LET;
   sub {A} {L} {V} {H}' lookup TOQOF;                          # Eloah
   # Ehyeh asher ehyeh / ehyeh shelachani (Ex 3:14)
   # (the second occurrence sees the dash already inserted in the first)
@@ -333,6 +335,8 @@ lookup NAMES_TAG {{
   # le-el yadi / le-el yadecha = "in (my) power"; ben-la'el is a name (Num 3:24)
   ignore sub {L} {A} {L}' {SPACE} {Y} {D};
   ignore sub {BET} {FNUN} {MAQAF} {L} {A} {L}';
+  # Beth-El is a place name (written out in full as a town name today)
+  ignore sub {BET} {Y} {TAV} {MAQAF} {A} {L}';
   ignore sub @NONPREFIX {A} {L}';
   ignore sub {A} {L}' @LET;
   sub {A} {L}' lookup TAG_L;

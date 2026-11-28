@@ -23,6 +23,8 @@ function parseHash() {
   const st = { ...DEFAULTS, ...loadSaved() };
   st.view = ['read', 'practice', 'cards', 'fonts', 'about'].includes(path) ? path : 'read';
   for (const k of KEYS) if (q.has(k)) st[k] = q.get(k);
+  // a chapter link without a verse range means the whole chapter, not a saved range
+  if (q.has('c') && !q.has('r')) st.r = '';
   return st;
 }
 
@@ -99,7 +101,7 @@ function syncControls() {
 function wire() {
   window.addEventListener('hashchange', () => {
     const prev = state.view;
-    state = parseHash(); syncControls(); syncAliyot(); syncChapters(); render();
+    state = parseHash(); writeHash(); syncControls(); syncAliyot(); syncChapters(); render();
     if (state.view !== prev) window.scrollTo(0, 0);
   });
   document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => set({ pick: b.dataset.pick })));

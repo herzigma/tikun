@@ -49,7 +49,7 @@ export function parseVerseRange(text, c, chapterLens) {
   if (m) {
     const c1 = +m[1], v1 = +m[2];
     const c2 = m[3] ? +m[3] : c1, v2 = m[4] ? +m[4] : v1;
-    if (!len(c1) || !len(c2) || v1 < 1 || v1 > len(c1) || c2 < c1 || (c2 === c1 && v2 < v1)) return null;
+    if (!len(c1) || !len(c2) || v1 < 1 || v2 < 1 || v1 > len(c1) || c2 < c1 || (c2 === c1 && v2 < v1)) return null;
     return [c1, v1, c2, Math.min(v2, len(c2))];
   }
   return null;

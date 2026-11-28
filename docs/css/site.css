@@ -138,7 +138,7 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 20px 60px; outline: none;
 .drill-line.open .ans, .reveal-all .drill-line .ans { display: block; }
 .ans .names-he { direction: rtl; font: 20px/1.7 "Tikun Chumash", serif; }
 .ans .names-en { color: var(--muted); font-size: 13px; }
-.ans .words { direction: rtl; font: 22px/1.8 "Tikun Chumash", serif; }
+.ans .words { direction: rtl; font-size: 22px; line-height: 1.8; }
 .ans .ref { color: var(--muted); font-size: 12px; }
 .phr { white-space: nowrap; }
 .phr + .phr::before { content: ""; display: inline-block; width: .5em; }
@@ -167,17 +167,16 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 20px 60px; outline: none;
 .sheet.letter { width: 8.5in; height: 11in; padding: 0.5in 0.5in; display: grid; }
 .sheet.duplex { grid-template-columns: 3.75in 3.75in; grid-template-rows: repeat(4, 2.5in); }
 .sheet.fold { grid-template-columns: 3.75in 3.75in; grid-template-rows: repeat(4, 2.5in); }
-.card { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: .2in .25in; overflow: hidden; width: 100%; height: 100%; }
+.card { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: .2in .25in; overflow: hidden; width: 100%; height: 100%; }
 .sheet.letter .card { outline: 1px dashed #bbb; outline-offset: -0.5px; }
 .sheet.fold .card.back { border-left: 1px dashed #888; }
 .card .c-trope { font-family: "Tikun Trope", serif; direction: rtl; font-size: 44px; line-height: 2; }
 .card .c-tropeL { font-family: "Tikun Trope Letters", serif; direction: rtl; font-size: 34px; line-height: 2; }
 .card .c-names { font-family: "Tikun Chumash", serif; direction: rtl; font-size: 30px; line-height: 1.75; }
 .card .c-en { font: 14px/1.35 var(--ui); color: #555; margin-top: 4px; }
-.card .c-words { font-family: "Tikun Chumash", serif; direction: rtl; font-size: 26px; line-height: 1.7; }
+.card .c-words { direction: rtl; font-size: 26px; line-height: 1.7; }
 .card .c-ref { font: 11px var(--ui); color: #777; margin-top: 6px; }
 .card .c-tag { position: absolute; font: 10px var(--ui); color: #aaa; }
-.sheet.index .card { position: relative; }
 .sheet.index .card .c-trope { font-size: 54px; }
 .sheet.index .card .c-names { font-size: 34px; }
 
