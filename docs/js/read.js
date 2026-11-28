@@ -1,9 +1,9 @@
 // "Read & print" view: the selected reading in any typeface, or two side by side.
-import { versesIn, ALIYAH_HE } from './data.js';
+import { versesIn, ALIYAH_HE, MAFTIR_HE } from './data.js';
 import { FONTS, pieces, esc } from './text.js';
 
 function markerHTML(n) {
-  if (n === 'M') return '<span class="aliyah">Maftir <span class="he">מפטיר</span></span>';
+  if (n === 'M') return `<span class="aliyah">Maftir <span class="he">${MAFTIR_HE}</span></span>`;
   return `<span class="aliyah">${n} <span class="he">${ALIYAH_HE[n - 1]}</span></span>`;
 }
 

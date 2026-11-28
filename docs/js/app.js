@@ -1,5 +1,5 @@
 // Tikun app: state, routing, controls.
-import { meta, tropeData, resolve, fmtRange, ALIYAH_HE } from './data.js';
+import { meta, tropeData, resolve, fmtRange, ALIYAH_HE, MAFTIR_HE } from './data.js';
 import { FAMILY_NAME } from './text.js';
 import { renderRead } from './read.js';
 import { renderPractice, renderDrill } from './practice.js';
@@ -64,7 +64,7 @@ async function syncAliyot() {
   const p = m.parashot.find(x => x.id === state.p) || m.parashot[0];
   const opts = [`<option value="all">Whole parasha (${fmtRange(p.range)})</option>`];
   p.aliyot.forEach((r, i) => opts.push(`<option value="${i + 1}">Aliyah ${i + 1} · ${ALIYAH_HE[i]}‎ (${fmtRange(r)})</option>`));
-  if (p.maftir) opts.push(`<option value="m">Maftir · מפטיר‎ (${fmtRange(p.maftir)})</option>`);
+  if (p.maftir) opts.push(`<option value="m">Maftir · ${MAFTIR_HE}‎ (${fmtRange(p.maftir)})</option>`);
   (p.weekday || []).forEach((r, i) => opts.push(`<option value="w${i + 1}">Weekday ${i + 1} (${fmtRange(r)})</option>`));
   $('sel-aliyah').innerHTML = opts.join('');
   if (![...$('sel-aliyah').options].some(o => o.value === state.a)) state.a = 'all';
