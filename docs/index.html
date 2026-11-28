@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tikun · Torah trope practice</title>
+<meta name="description" content="Read any parasha or aliyah in Chumash, Torah-scroll, or trope-only typefaces; practice real trope combinations; print sheets and flash cards.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='26' height='14' rx='5' fill='none' stroke='%232b4c7e' stroke-width='3'/%3E%3Cpath d='M14 27l4-2' stroke='%232b4c7e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/TikunChumash.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<style id="page-style"></style>
+</head>
+<body>
+<header class="site-header no-print">
+  <a class="brand" href="#/read"><span class="brand-he" lang="he">תיקון</span><span class="brand-en">Tikun</span></a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#/read" data-view="read">Read &amp; print</a>
+    <a href="#/practice" data-view="practice">Practice</a>
+    <a href="#/cards" data-view="cards">Flash cards</a>
+    <a href="#/fonts" data-view="fonts">Fonts</a>
+    <a href="#/about" data-view="about">About</a>
+  </nav>
+</header>
+
+<section class="toolbar no-print" id="toolbar" aria-label="Reading and view options">
+  <div class="tool-group" id="pick-group">
+    <div class="seg" role="radiogroup" aria-label="Choose by">
+      <button type="button" data-pick="parasha" aria-pressed="true">Parasha</button>
+      <button type="button" data-pick="chapter" aria-pressed="false">Chapter</button>
+    </div>
+    <span class="pick-parasha">
+      <label class="sr-only" for="sel-parasha">Parasha</label>
+      <select id="sel-parasha"></select>
+      <label class="sr-only" for="sel-aliyah">Aliyah</label>
+      <select id="sel-aliyah"></select>
+    </span>
+    <span class="pick-chapter" hidden>
+      <label class="sr-only" for="sel-book">Book</label>
+      <select id="sel-book"></select>
+      <label class="sr-only" for="sel-chapter">Chapter</label>
+      <select id="sel-chapter"></select>
+      <label class="sr-only" for="sel-range">Verses</label>
+      <input id="sel-range" type="text" inputmode="numeric" placeholder="1-10" title="Optional verse range, e.g. 1-10 or 3:5-4:2" size="9">
+    </span>
+  </div>
+  <div class="tool-group" id="font-group">
+    <div class="seg" role="radiogroup" aria-label="Typeface">
+      <button type="button" data-font="chumash" aria-pressed="true" title="Block letters with vowels and trope">Chumash</button>
+      <button type="button" data-font="scroll" aria-pressed="false" title="Torah-scroll (STaM) letters only">Scroll</button>
+      <button type="button" data-font="trope" aria-pressed="false" title="Each word becomes an equal block; only trope shows">Trope</button>
+      <button type="button" data-font="tropeL" aria-pressed="false" title="Each letter becomes a block; shows where the trope falls">Trope letters</button>
+      <button type="button" data-font="tikkun" aria-pressed="false" title="Two columns side by side">Side by side</button>
+    </div>
+    <label class="pair-pick" hidden>with
+      <select id="sel-pair">
+        <option value="scroll">Scroll</option>
+        <option value="trope">Trope</option>
+        <option value="tropeL">Trope letters</option>
+      </select>
+    </label>
+  </div>
+  <div class="tool-group" id="opt-group">
+    <label class="check" title="Show divine names as יקוק, אלקים, א-ל, שד-י … (keeps the trope)"><input type="checkbox" id="opt-safe"> Substitute God's names</label>
+    <label class="check"><input type="checkbox" id="opt-vn" checked> Verse numbers</label>
+    <label class="size">Size <input type="range" id="opt-size" min="16" max="56" step="2" value="28"></label>
+    <button type="button" class="btn primary" id="btn-print">Print</button>
+  </div>
+</section>
+
+<main id="main" tabindex="-1">
+  <section id="view-read" class="view" hidden>
+    <h1 class="sheet-title" id="read-title"></h1>
+    <div id="read-body"></div>
+  </section>
+
+  <section id="view-practice" class="view" hidden>
+    <h1 class="sheet-title no-print" id="practice-title"></h1>
+    <div class="panel no-print">
+      <h2>Trope combinations in this reading</h2>
+      <p class="hint">Every combination below really occurs in the selected reading, grouped by family the way trope is taught. <span class="oncard">#</span> marks one of your 29 trope cards; the counts on the right are for this reading and for the whole Torah. Click a row to see each place it occurs.</p>
+      <div id="combo-table"></div>
+    </div>
+    <div class="panel" id="drill-panel">
+      <h2 class="no-print">Drill</h2>
+      <div class="drill-controls no-print">
+        <label>Lines from
+          <select id="drill-source">
+            <option value="order">this reading, in order</option>
+            <option value="shuffle">this reading, shuffled</option>
+            <option value="gen">new verses built from real Torah sequences</option>
+          </select></label>
+        <label>How many <select id="drill-count"><option>5</option><option selected>10</option><option>20</option><option>40</option></select></label>
+        <label>Show trope as <select id="drill-font"><option value="trope">blocks</option><option value="tropeL">letter blocks</option></select></label>
+        <button type="button" class="btn" id="drill-new">New set</button>
+        <label class="check"><input type="checkbox" id="drill-reveal"> Show answers</label>
+        <button type="button" class="btn primary" id="drill-print">Print worksheet + answers</button>
+      </div>
+      <p class="hint no-print">Chant each line from the trope alone. Tap a line to check it: you get the trope names, plus the real words when the line comes from the reading.</p>
+      <div id="drill-lines"></div>
+    </div>
+  </section>
+
+  <section id="view-cards" class="view" hidden>
+    <div class="panel no-print">
+      <h2>Printable flash cards</h2>
+      <div class="drill-controls">
+        <label>Deck
+          <select id="card-deck">
+            <option value="mine">Your 29 trope combinations</option>
+            <option value="symbols">Single trope symbols</option>
+            <option value="reading">Combinations in this reading</option>
+            <option value="phrases">Real phrases from this reading</option>
+          </select></label>
+        <label>Front shows
+          <select id="card-front">
+            <option value="trope">trope blocks</option>
+            <option value="tropeL">letter blocks</option>
+            <option value="names">trope names</option>
+          </select></label>
+        <label>Paper
+          <select id="card-layout">
+            <option value="index">Index cards 5 × 3 in (front, back, front…)</option>
+            <option value="duplex">Letter, 8 per sheet, two-sided</option>
+            <option value="fold">Letter, 4 per sheet, fold in half</option>
+          </select></label>
+        <button type="button" class="btn primary" id="cards-print">Print cards</button>
+      </div>
+      <p class="hint" id="card-hint"></p>
+    </div>
+    <div id="card-sheets"></div>
+  </section>
+
+  <section id="view-fonts" class="view" hidden></section>
+  <section id="view-about" class="view" hidden></section>
+  <p class="loading" id="loading">Loading…</p>
+</main>
+
+<footer class="site-footer no-print">
+  Text: <a href="https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94">Miqra according to the Masorah</a> (CC BY-SA) via Sefaria · Aliyot: hebcal · Fonts derived from Ezra SIL (OFL) and Stam Ashkenaz CLM (GPL + font exception). <a href="#/about">More</a>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
