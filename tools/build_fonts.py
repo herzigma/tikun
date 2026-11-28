@@ -33,6 +33,8 @@ SRC = os.path.join(ROOT, "build", "fontsrc")
 OUT = os.path.join(ROOT, "docs", "fonts")
 EZRA = os.path.join(SRC, "ezra", "EzraSIL2.51", "SILEOT.ttf")
 STAM = os.path.join(SRC, "culmus", "culmus-0.140", "StamAshkenazCLM.ttf")
+NOTO = os.path.join(SRC, "noto", "NotoSerifHebrew", "unhinted", "ttf", "NotoSerifHebrew-Regular.ttf")
+NOTO_SCALE = 2.5     # Noto upm 1000 -> Ezra 2048, enlarged to Ezra's mark size
 VERSION = "1.000"
 
 LETTERS = list(range(0x05D0, 0x05EB)) + [0x05F0, 0x05F1, 0x05F2]
@@ -50,7 +52,8 @@ MARK_SCALE = 1.35                                      # te'amim enlargement in 
 
 LICENSE_OFL = ("This Font Software is licensed under the SIL Open Font License, Version 1.1. "
                "Derived from Ezra SIL 2.51 (c) SIL International; Hebrew layout (c) Ralph Hancock "
-               "and John Hudson (MIT). Modifications (c) 2026 the Tikun contributors.")
+               "and John Hudson (MIT). Cantillation marks from Noto Serif Hebrew (c) 2022 The Noto "
+               "Project Authors. Modifications (c) 2026 the Tikun contributors.")
 LICENSE_GPL = ("GNU General Public License v2 with font exception. Derived from Stam Ashkenaz CLM "
                "(c) 2007-2010 Yoram Gnat, Culmus project. Modifications (c) 2026 the Tikun contributors. "
                "As a special exception, if you create a document which uses this font, and "
@@ -134,6 +137,32 @@ def bounds(font, gname):
     bp = BoundsPen(gs)
     gs[gname].draw(bp)
     return bp.bounds
+
+
+def curve_marks(font):
+    """Swap Ezra's straight-stroke te'amim for Noto Serif Hebrew's curved ones.
+    Each new mark keeps the old one's horizontal centre and the edge that faces
+    the letter (bottom for marks above, top for marks below), so Ezra's own
+    mark positioning still applies."""
+    noto = TTFont(NOTO)
+    ncm, cm = noto.getBestCmap(), font.getBestCmap()
+    ngs = noto.getGlyphSet()
+    targets = {cm[c]: ncm[c] for c in range(0x0591, 0x05AF) if c in cm and c in ncm}
+    old = {g: bounds(font, g) for g in targets}      # before any composite loses its parts
+    for g, n in targets.items():
+        rec = DecomposingRecordingPen(ngs)
+        ngs[n].draw(rec)
+        bp = BoundsPen(None)
+        rec.replay(TransformPen(bp, Transform().scale(NOTO_SCALE)))
+        nb, ob = bp.bounds, old[g]
+        dx = (ob[0] + ob[2]) / 2 - (nb[0] + nb[2]) / 2
+        dy = ob[1] - nb[1] if ob[1] >= 0 else ob[3] - nb[3]
+        tt = TTGlyphPen(None)
+        rec.replay(TransformPen(tt, Transform().translate(dx, dy).scale(NOTO_SCALE)))
+        glyph = tt.glyph()
+        glyph.recalcBounds(font["glyf"])
+        font["glyf"].glyphs[g] = glyph
+        font["hmtx"].metrics[g] = (font["hmtx"][g][0], glyph.xMin)
 
 
 def rounded_rect(pen, x0, y0, x1, y1, r, round_left=True, round_right=True):
@@ -452,6 +481,7 @@ def prepend_gsub(font, fea_text, clones):
 
 def build_chumash(safe):
     f = TTFont(EZRA)
+    curve_marks(f)
     fam = "Tikun Chumash Safe" if safe else "Tikun Chumash"
     desc = ("Torah text with vowels and te'amim" +
             (", with divine names substituted (yod-qof-vav-qof, Elokim, ...)." if safe else "."))
@@ -511,6 +541,7 @@ feature ccmp {{ lookup PASEQ_SPACE; }} ccmp;
 
 def build_trope(per_letter):
     f = TTFont(EZRA)
+    curve_marks(f)
     fam = "Tikun Trope Letters" if per_letter else "Tikun Trope"
     desc = ("Te'amim practice: each " + ("letter" if per_letter else "word") +
             " becomes an equal-size block; only cantillation marks and punctuation show.")

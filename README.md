@@ -48,6 +48,6 @@ python tools/serve.py           # preview at http://127.0.0.1:8765
 
 - Torah text: [Miqra according to the Masorah](https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94), CC BY-SA, via the [Sefaria](https://www.sefaria.org) API. `docs/data/` is CC BY-SA as well.
 - Aliyot: [hebcal-leyning](https://github.com/hebcal/hebcal-leyning), BSD-2-Clause.
-- Tikun Chumash / Trope fonts: derived from [Ezra SIL](https://software.sil.org/ezra/) 2.51, SIL Open Font License 1.1. See [`docs/fonts/OFL.txt`](docs/fonts/OFL.txt).
+- Tikun Chumash / Trope fonts: derived from [Ezra SIL](https://software.sil.org/ezra/) 2.51, with trope marks from [Noto Serif Hebrew](https://github.com/notofonts/hebrew) 2.004; both SIL Open Font License 1.1. See [`docs/fonts/OFL.txt`](docs/fonts/OFL.txt).
 - Tikun Scroll fonts: derived from Stam Ashkenaz CLM (Yoram Gnat, [Culmus](https://culmus.sourceforge.io/)), GPL v2 with the font exception. See [`docs/fonts/GPL-2.0.txt`](docs/fonts/GPL-2.0.txt).
 - Code (site and tools): MIT, see [`LICENSE`](LICENSE).

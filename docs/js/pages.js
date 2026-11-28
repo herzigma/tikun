@@ -4,10 +4,10 @@ import { phraseText, placeholderWord, esc } from './text.js';
 
 const FONT_INFO = [
   { file: 'TikunChumash', fam: 'Tikun Chumash', cls: 'f-chumash', title: 'Chumash',
-    lic: 'SIL Open Font License · from Ezra SIL',
+    lic: 'SIL Open Font License · from Ezra SIL, trope from Noto Serif Hebrew',
     desc: 'Block letters with vowels and te’amim, the way the text looks in a printed Chumash.' },
   { file: 'TikunChumashSafe', fam: 'Tikun Chumash Safe', cls: 'f-chumash-safe', title: 'Chumash, God’s names substituted',
-    lic: 'SIL Open Font License · from Ezra SIL',
+    lic: 'SIL Open Font License · from Ezra SIL, trope from Noto Serif Hebrew',
     desc: 'The same, but the font itself draws יהוה as יקוק, אלהים as אלקים, אֵל as א-ל, שַׁדַּי as שד-י, אֲדֹנָי as אד-ני, יָהּ as י-ה, and אֶהְיֶה (Ex 3:14) as א-היה. The vowels and trope stay on the letters, so it still works for leyning practice. It reads the context, so הָאֵל meaning “these” and לְאֵל יָדִי (“in my power”) are left alone.' },
   { file: 'TikunScroll', fam: 'Tikun Scroll', cls: 'f-scroll', title: 'Scroll',
     lic: 'GPL v2 + font exception · from Stam Ashkenaz CLM',
@@ -16,10 +16,10 @@ const FONT_INFO = [
     lic: 'GPL v2 + font exception · from Stam Ashkenaz CLM',
     desc: 'Scroll letters with the same divine-name substitutions as Chumash Safe.' },
   { file: 'TikunTrope', fam: 'Tikun Trope', cls: 'f-trope', title: 'Trope',
-    lic: 'SIL Open Font License · from Ezra SIL',
+    lic: 'SIL Open Font License · from Ezra SIL, trope from Noto Serif Hebrew',
     desc: 'Every word becomes one equal-size block, so only the trope sequence shows. Maqaf, paseq, and sof pasuk stay. Postpositive marks (pashta, segol, zarka, telisha ketana) sit at the end of the word, prepositive ones (telisha gedola, yetiv) at the start. A meteg shows only when it is the silluq on the last word of the verse.' },
   { file: 'TikunTropeLetters', fam: 'Tikun Trope Letters', cls: 'f-tropeL', title: 'Trope letters',
-    lic: 'SIL Open Font License · from Ezra SIL',
+    lic: 'SIL Open Font License · from Ezra SIL, trope from Noto Serif Hebrew',
     desc: 'Every letter becomes an equal-width block, so you can see how long each word is and which syllable carries the trope, still without the letters.' },
 ];
 
@@ -84,7 +84,7 @@ export function renderAbout() {
     <ul>
       <li>Torah text: <a href="https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94">Miqra according to the Masorah</a> (based on the Aleppo Codex), CC BY-SA, retrieved through the <a href="https://www.sefaria.org">Sefaria</a> API. The derived data files here are CC BY-SA too.</li>
       <li>Parasha and aliyah divisions: <a href="https://github.com/hebcal/hebcal-leyning">hebcal-leyning</a>, BSD-2-Clause.</li>
-      <li>Chumash and Trope fonts: derived from <a href="https://software.sil.org/ezra/">Ezra SIL</a> 2.51, SIL Open Font License 1.1 (Hebrew layout by Ralph Hancock and John Hudson, MIT).</li>
+      <li>Chumash and Trope fonts: derived from <a href="https://software.sil.org/ezra/">Ezra SIL</a> 2.51, SIL Open Font License 1.1 (Hebrew layout by Ralph Hancock and John Hudson, MIT). Their curved trope marks come from <a href="https://github.com/notofonts/hebrew">Noto Serif Hebrew</a> 2.004 (The Noto Project Authors), also SIL Open Font License 1.1.</li>
       <li>Scroll fonts: derived from Stam Ashkenaz CLM by Yoram Gnat, <a href="https://culmus.sourceforge.io/">Culmus project</a>, GPL v2 with the font exception (documents that use the font aren’t covered by the GPL).</li>
       <li>Site code and build scripts: MIT.</li>
     </ul>

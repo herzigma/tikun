@@ -1,7 +1,13 @@
 Tikun Chumash, Tikun Chumash Safe, Tikun Trope and Tikun Trope Letters are
-modified versions of Ezra SIL 2.51. Modifications (c) 2026 the Tikun contributors.
+modified versions of Ezra SIL 2.51, with cantillation marks (te'amim) taken from
+Noto Serif Hebrew 2.004. Modifications (c) 2026 the Tikun contributors.
 They are licensed under the SIL Open Font License 1.1 (below). They do not use
 the Reserved Font Names "SIL" or "Ezra".
+
+Original license notice from Noto Serif Hebrew 2.004:
+
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/hebrew)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
 
 Original license notice from Ezra SIL 2.51:
 
