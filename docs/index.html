@@ -13,82 +13,89 @@ try { const t = localStorage.getItem('tikun-theme'); if (t === 'light' || t === 
 <style id="page-style"></style>
 </head>
 <body>
+<!-- The reading is chosen once (the button under the brand); the tabs are things to do with it.
+     "Aa" holds how the text looks; Settings holds what you set once (your synagogue's cycle, colors). -->
 <header class="site-header no-print">
   <a class="brand" href="#/read"><span class="brand-he" lang="he">תיקון</span><span class="brand-en">Tikun</span></a>
+  <button type="button" class="reading-btn" id="reading-btn" popovertarget="pop-reading" aria-haspopup="dialog" title="Choose the reading">
+    <span class="rb-text"><span class="rb-main" id="rb-main">Choose a reading</span><span class="rb-sub" id="rb-sub"></span></span>
+    <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
   <nav class="tabs" aria-label="Sections">
-    <a href="#/read" data-view="read">Read &amp; print</a>
+    <a href="#/read" data-view="read">Read</a>
     <a href="#/practice" data-view="practice">Practice</a>
     <a href="#/cards" data-view="cards">Flash cards</a>
-    <a href="#/fonts" data-view="fonts">Fonts</a>
-    <a href="#/about" data-view="about">About</a>
   </nav>
-  <button type="button" class="theme-btn" id="theme-btn" aria-label="Color theme"></button>
+  <div class="hdr-tools">
+    <button type="button" class="tool-btn" id="view-btn" popovertarget="pop-view" aria-haspopup="dialog" aria-label="Text: typeface, layout and size" title="Typeface, layout and size"><span class="aa" aria-hidden="true">Aa</span></button>
+    <button type="button" class="tool-btn" id="btn-print" title="Print">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6V1.8h7V6M4.5 11.5H2.6a.8.8 0 0 1-.8-.8V6.8a.8.8 0 0 1 .8-.8h10.8a.8.8 0 0 1 .8.8v3.9a.8.8 0 0 1-.8.8h-1.9M4.5 9.5h7v4.7h-7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tool-label" id="print-label">Print</span></button>
+    <button type="button" class="tool-btn" id="settings-btn" popovertarget="pop-settings" aria-haspopup="dialog" aria-label="Settings" title="Settings: your synagogue's cycle, God's names, colors">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+  </div>
 </header>
 
-<section class="toolbar no-print" id="toolbar" aria-label="Reading and view options">
-  <div class="tool-group" id="pick-group">
-    <div class="seg" role="radiogroup" aria-label="Choose by">
-      <button type="button" data-pick="parasha" aria-pressed="true">Parasha</button>
-      <button type="button" data-pick="chapter" aria-pressed="false">Chapter</button>
-      <button type="button" data-pick="date" aria-pressed="false" title="Pick the day you're reading on">Date</button>
+<div class="pop" id="pop-reading" popover role="dialog" aria-label="Choose the reading">
+  <div class="seg seg-full" role="radiogroup" aria-label="Choose by">
+    <button type="button" data-pick="parasha" aria-pressed="true">Parasha</button>
+    <button type="button" data-pick="date" aria-pressed="false" title="Pick the day you're reading on">Date</button>
+    <button type="button" data-pick="chapter" aria-pressed="false">Chapter</button>
+  </div>
+  <div class="field pick-parasha"><label for="sel-parasha">Parasha</label><select id="sel-parasha"></select></div>
+  <div class="field pick-date" hidden><label for="sel-date">The day you're reading on</label><input type="date" id="sel-date" autocomplete="off"></div>
+  <div class="field" id="f-reading" hidden><label for="sel-reading">Reading</label><select id="sel-reading"></select></div>
+  <div class="field" id="f-tyear" hidden><label for="sel-tyear">Triennial year</label><select id="sel-tyear"></select></div>
+  <div class="field pick-aliyah"><label for="sel-aliyah">Aliyah</label><select id="sel-aliyah"></select></div>
+  <div class="field pick-chapter" hidden><label for="sel-book">Book</label><select id="sel-book"></select></div>
+  <div class="field-row pick-chapter" hidden>
+    <div class="field"><label for="sel-chapter">Chapter</label><select id="sel-chapter"></select></div>
+    <div class="field"><label for="sel-range">Verses <span class="opt">(optional)</span></label><input id="sel-range" type="text" autocomplete="off" placeholder="1-10" title="A verse range, e.g. 1-10 or 3:5-4:2" size="9"></div>
+  </div>
+  <p class="pop-note pick-cycle" id="cycle-note"></p>
+  <div class="pop-foot"><button type="button" class="btn primary" popovertarget="pop-reading" popovertargetaction="hide">Done</button></div>
+</div>
+
+<div class="pop" id="pop-view" popover role="dialog" aria-label="Typeface, layout and size">
+  <div class="look-group">
+    <h2 class="pop-h">One typeface</h2>
+    <div class="looks" role="radiogroup" aria-label="One typeface">
+      <button type="button" data-look="chumash"><b>Chumash</b><small>Letters with vowels and trope</small></button>
+      <button type="button" data-look="scroll"><b>Scroll</b><small>Scroll letters, in the scroll's own lines</small></button>
+      <button type="button" data-look="trope"><b>Trope</b><small>Each word a block; only the trope shows</small></button>
+      <button type="button" data-look="tropeL"><b>Trope letters</b><small>Each letter a block; shows where the trope falls</small></button>
     </div>
-    <span class="pick-parasha">
-      <label class="sr-only" for="sel-parasha">Parasha</label>
-      <select id="sel-parasha"></select>
-    </span>
-    <span class="pick-date" hidden>
-      <label class="sr-only" for="sel-date">Date you're reading on</label>
-      <input type="date" id="sel-date" autocomplete="off">
-      <label class="sr-only" for="sel-reading">Reading</label>
-      <select id="sel-reading" hidden></select>
-    </span>
-    <span class="pick-aliyah">
-      <label class="sr-only" for="sel-tyear">Triennial year</label>
-      <select id="sel-tyear" hidden></select>
-      <label class="sr-only" for="sel-aliyah">Aliyah</label>
-      <select id="sel-aliyah"></select>
-    </span>
-    <span class="pick-chapter" hidden>
-      <label class="sr-only" for="sel-book">Book</label>
-      <select id="sel-book"></select>
-      <label class="sr-only" for="sel-chapter">Chapter</label>
-      <select id="sel-chapter"></select>
-      <label class="sr-only" for="sel-range">Verses</label>
-      <input id="sel-range" type="text" autocomplete="off" placeholder="1-10" title="Optional verse range, e.g. 1-10 or 3:5-4:2" size="9">
-    </span>
-    <span class="pick-cycle">
-      <label class="sr-only" for="sel-cycle">Reading cycle</label>
-      <select id="sel-cycle" title="Annual (full kriyah) or the triennial cycle used in many Conservative synagogues">
-        <option value="full">Full kriyah</option>
-        <option value="tri">Triennial</option>
-      </select>
-      <label class="check pick-il" title="Israel's schedule differs from the Diaspora's on some weeks"><input type="checkbox" id="opt-il"> Israel</label>
-    </span>
-  </div>
-  <div class="tool-group" id="font-group">
-    <div class="seg" role="radiogroup" aria-label="Typeface">
-      <button type="button" data-font="chumash" aria-pressed="false" title="Block letters with vowels and trope">Chumash</button>
-      <button type="button" data-font="scroll" aria-pressed="false" title="Torah-scroll (STaM) letters only">Scroll</button>
-      <button type="button" data-font="trope" aria-pressed="false" title="Each word becomes an equal block; only trope shows">Trope</button>
-      <button type="button" data-font="tropeL" aria-pressed="false" title="Each letter becomes a block; shows where the trope falls">Trope letters</button>
-      <button type="button" data-font="tikkun" aria-pressed="true" title="The Chumash beside a second typeface">Side by side</button>
+    <h2 class="pop-h">Beside the Chumash</h2>
+    <div class="looks" role="radiogroup" aria-label="Beside the Chumash">
+      <button type="button" data-look="tikkun/scroll"><b>Scroll, line for line</b><small>Like a printed tikun</small></button>
+      <button type="button" data-look="tikkun/scrollrows"><b>Scroll, verse by verse</b><small>One row per verse</small></button>
+      <button type="button" data-look="tikkun/trope"><b>Trope</b><small>One row per verse</small></button>
+      <button type="button" data-look="tikkun/tropeL"><b>Trope letters</b><small>One row per verse</small></button>
     </div>
-    <label class="pair-pick">with
-      <select id="sel-pair">
-        <option value="scroll" title="Line for line with the scroll, as in a tikun">Scroll · like a tikun</option>
-        <option value="scrollrows" title="One row per verse">Scroll · verse by verse</option>
-        <option value="trope">Trope</option>
-        <option value="tropeL">Trope letters</option>
-      </select>
-    </label>
+    <label class="check pop-row"><input type="checkbox" id="opt-vn" checked> Verse numbers</label>
   </div>
-  <div class="tool-group" id="opt-group">
-    <label class="check" title="Show divine names as יקוק, אלקים, א-ל, שד-י … (keeps the trope)"><input type="checkbox" id="opt-safe" checked> Substitute God's names</label>
-    <label class="check"><input type="checkbox" id="opt-vn" checked> Verse numbers</label>
-    <label class="size">Size <input type="range" id="opt-size" min="16" max="120" step="2" value="28" title="Text size; scroll views stop growing once they fill the width"></label>
-    <button type="button" class="btn primary" id="btn-print">Print</button>
-  </div>
-</section>
+  <label class="size pop-row">Text size <input type="range" id="opt-size" min="16" max="120" step="2" value="28" title="Scroll views stop growing once they fill the width"></label>
+</div>
+
+<div class="pop" id="pop-settings" popover role="dialog" aria-label="Settings">
+  <div class="field"><span class="lbl" id="lbl-cycle">Your synagogue reads</span>
+    <div class="seg seg-full" role="radiogroup" aria-labelledby="lbl-cycle">
+      <button type="button" data-cy="full" aria-pressed="true">Full kriyah</button>
+      <button type="button" data-cy="tri" aria-pressed="false" title="The triennial cycle used in many Conservative synagogues">Triennial</button>
+    </div></div>
+  <div class="field"><span class="lbl" id="lbl-il">Calendar</span>
+    <div class="seg seg-full" role="radiogroup" aria-labelledby="lbl-il">
+      <button type="button" data-il="0" aria-pressed="true">Diaspora</button>
+      <button type="button" data-il="1" aria-pressed="false">Israel</button>
+    </div>
+    <small class="opt">Used when you choose by date; the parasha differs on some weeks.</small></div>
+  <label class="check pop-row"><input type="checkbox" id="opt-safe" checked> <span>Substitute God's names <small class="opt">Shows <bdi lang="he">יקוק, אלקים, א-ל, שד-י</bdi> and so on; the trope stays.</small></span></label>
+  <div class="field"><span class="lbl" id="lbl-theme">Colors</span>
+    <div class="seg seg-full" role="radiogroup" aria-labelledby="lbl-theme">
+      <button type="button" data-theme-pick="auto" title="Follow your device">Auto</button>
+      <button type="button" data-theme-pick="light">Light</button>
+      <button type="button" data-theme-pick="dark">Dark</button>
+    </div></div>
+</div>
 
 <main id="main" tabindex="-1">
   <section id="view-read" class="view" hidden>
@@ -116,7 +123,6 @@ try { const t = localStorage.getItem('tikun-theme'); if (t === 'light' || t === 
         <label>Show trope as <select id="drill-font"><option value="trope">blocks</option><option value="tropeL">letter blocks</option></select></label>
         <button type="button" class="btn" id="drill-new">New set</button>
         <label class="check"><input type="checkbox" id="drill-reveal"> Show answers</label>
-        <button type="button" class="btn primary" id="drill-print">Print worksheet + answers</button>
       </div>
       <p class="hint no-print">Chant each line from the trope alone. Tap a line to check it: you get the trope names, plus the real words when the line comes from the reading.</p>
       <div id="drill-lines"></div>
@@ -146,7 +152,6 @@ try { const t = localStorage.getItem('tikun-theme'); if (t === 'light' || t === 
             <option value="duplex">Letter, 8 per sheet, two-sided</option>
             <option value="fold">Letter, 4 per sheet, fold in half</option>
           </select></label>
-        <button type="button" class="btn primary" id="cards-print">Print cards</button>
       </div>
       <p class="hint" id="card-hint"></p>
     </div>
@@ -159,7 +164,8 @@ try { const t = localStorage.getItem('tikun-theme'); if (t === 'light' || t === 
 </main>
 
 <footer class="site-footer no-print">
-  Text: <a href="https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94">Miqra according to the Masorah</a> (CC BY-SA) via Sefaria · Aliyot: hebcal · Scroll layout: tikkun.io (MIT) · Fonts derived from Ezra SIL and Noto Serif Hebrew (OFL) and Stam Ashkenaz CLM (GPL + font exception). <a href="#/about">More</a> · <a href="https://github.com/herzigma/tikun">Source on GitHub</a>
+  Text: <a href="https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94">Miqra according to the Masorah</a> (CC BY-SA) via Sefaria · Aliyot: hebcal · Scroll layout: tikkun.io (MIT) · Fonts derived from Ezra SIL and Noto Serif Hebrew (OFL) and Stam Ashkenaz CLM (GPL + font exception). <a href="#/about">More</a>
+  <nav class="foot-links" aria-label="More pages"><a href="#/fonts" data-view="fonts">The fonts</a> · <a href="#/about" data-view="about">About</a> · <a href="https://github.com/herzigma/tikun">Source on GitHub</a></nav>
 </footer>
 
 <script type="module" src="js/app.js"></script>

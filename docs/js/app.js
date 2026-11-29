@@ -68,11 +68,6 @@ function set(patch, rerender = true) {
 // index.html applies a saved choice before the page draws.
 
 const THEMES = ['auto', 'light', 'dark'];
-const THEME_ICON = {
-  auto: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
-  light: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path d="M8 .8v2M8 13.2v2M.8 8h2M13.2 8h2M2.9 2.9l1.4 1.4M11.7 11.7l1.4 1.4M2.9 13.1l1.4-1.4M11.7 4.3l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-  dark: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 10.4A6 6 0 0 1 5.6 2.4a6 6 0 1 0 8 8z" fill="currentColor"/></svg>',
-};
 function savedTheme() {
   try { const t = localStorage.getItem('tikun-theme'); return THEMES.includes(t) ? t : 'auto'; } catch { return 'auto'; }
 }
@@ -80,11 +75,27 @@ function applyTheme(t) {
   if (t === 'auto') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = t;
   try { if (t === 'auto') localStorage.removeItem('tikun-theme'); else localStorage.setItem('tikun-theme', t); } catch { /* private mode */ }
-  const btn = $('theme-btn');
-  const name = { auto: 'Auto', light: 'Light', dark: 'Dark' }[t];
-  btn.innerHTML = `${THEME_ICON[t]}<span>${name}</span>`;
-  btn.title = t === 'auto' ? 'Colors follow your device. Click for Light.' : `${name} colors. Click for ${t === 'light' ? 'Dark' : 'Auto'}.`;
-  btn.setAttribute('aria-label', `Color theme: ${name}`);
+  pressed('[data-theme-pick]', b => b.dataset.themePick === t);
+}
+
+/** Mark the buttons matching a selector as pressed (or not). */
+function pressed(selector, test) {
+  document.querySelectorAll(selector).forEach(b => b.setAttribute('aria-pressed', String(test(b))));
+}
+
+// ---------------------------------------------------------------------------
+// menus (the reading picker, "Aa" and Settings): native popovers, placed under their button.
+// On a phone they span the screen; otherwise they hang from the button that opens them.
+
+const POP_ANCHOR = { 'pop-reading': 'reading-btn', 'pop-view': 'view-btn', 'pop-settings': 'settings-btn' };
+function placePop(pop) {
+  const r = $(POP_ANCHOR[pop.id]).getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const top = Math.round(r.bottom + 6);
+  Object.assign(pop.style, { top: `${top}px`, maxHeight: `${innerHeight - top - 12}px`, left: 'auto', right: 'auto' });
+  if (vw <= 700) Object.assign(pop.style, { left: '8px', right: '8px' });
+  else if (pop.id === 'pop-reading') pop.style.left = `${Math.max(8, Math.round(r.left))}px`;
+  else pop.style.right = `${Math.max(8, Math.round(vw - r.right))}px`;
 }
 
 // ---------------------------------------------------------------------------
@@ -116,8 +127,8 @@ function wholeSpan(list, m) {
 async function syncAliyot() {
   const m = await meta();
   const tySel = $('sel-tyear'), rdSel = $('sel-reading'), al = $('sel-aliyah');
-  tySel.hidden = !(state.pick === 'parasha' && state.cy === 'tri');
-  rdSel.hidden = true;
+  $('f-tyear').hidden = !(state.pick === 'parasha' && state.cy === 'tri');
+  $('f-reading').hidden = true;
   const opts = [];
   if (state.pick === 'date') {
     const cal = await Cal.calendar();
@@ -128,7 +139,7 @@ async function syncAliyot() {
     if (rs.length > 1) {
       rdSel.innerHTML = rs.map((r, i) => `<option value="${i}">${esc(r.en)}</option>`).join('');
       rdSel.value = state.rd;
-      rdSel.hidden = false;
+      $('f-reading').hidden = false;
     }
     const r = rs[+state.rd];
     if (r) {
@@ -156,7 +167,7 @@ async function syncAliyot() {
     (p.weekday || []).forEach((r, i) => opts.push(`<option value="w${i + 1}">Weekday ${i + 1} (${fmtRange(r)})</option>`));
   }
   al.innerHTML = opts.join('');
-  al.hidden = !opts.length;
+  al.closest('.field').hidden = !opts.length;
   if (![...al.options].some(o => o.value === state.a)) state.a = 'all';
   al.value = state.a;
 }
@@ -172,24 +183,30 @@ async function syncChapters() {
 function syncControls() {
   document.body.dataset.view = state.view;
   document.body.dataset.layout = state.font === 'scroll' || (state.font === 'tikkun' && state.pair === 'scroll') ? 'columns' : '';
-  document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.view === state.view));
-  document.querySelectorAll('.tabs a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
-  document.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === state.pick)));
-  document.querySelector('.pick-parasha').hidden = state.pick !== 'parasha';
-  document.querySelector('.pick-chapter').hidden = state.pick !== 'chapter';
-  document.querySelector('.pick-date').hidden = state.pick !== 'date';
-  document.querySelector('.pick-aliyah').hidden = state.pick === 'chapter';
-  document.querySelector('.pick-cycle').hidden = state.pick === 'chapter';
-  document.querySelector('.pick-il').hidden = state.pick !== 'date';
-  $('sel-cycle').value = state.cy;
-  $('opt-il').checked = state.il === '1';
+  document.querySelectorAll('a[data-view]').forEach(a => {
+    if (a.dataset.view === state.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  pressed('[data-pick]', b => b.dataset.pick === state.pick);
+  const show = (sel, on) => document.querySelectorAll(sel).forEach(el => { el.hidden = !on; });
+  show('.pick-parasha', state.pick === 'parasha');
+  show('.pick-chapter', state.pick === 'chapter');
+  show('.pick-date', state.pick === 'date');
+  if (state.pick === 'chapter') show('.pick-aliyah, #f-tyear, #f-reading', false);
+  show('.pick-cycle', state.pick !== 'chapter');
+  // the reading picker says which cycle (and calendar) its aliyot follow; Settings changes it
+  const cycle = state.cy === 'tri' ? 'Triennial cycle' : 'Full kriyah';
+  $('cycle-note').innerHTML = `${cycle}${state.pick === 'date' ? (state.il === '1' ? ' · Israel' : ' · Diaspora') : ''}. `
+    + '<button type="button" class="link" popovertarget="pop-settings">Change</button>';
+  pressed('[data-cy]', b => b.dataset.cy === state.cy);
+  pressed('[data-il]', b => b.dataset.il === state.il);
   if (state.d) $('sel-date').value = state.d;
   $('sel-parasha').value = state.p;
   $('sel-book').value = state.b;
   $('sel-range').value = state.r;
-  document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.font === state.font)));
-  document.querySelector('.pair-pick').hidden = state.font !== 'tikkun';
-  $('sel-pair').value = state.pair;
+  const look = state.font === 'tikkun' ? `tikkun/${state.pair}` : state.font;
+  pressed('[data-look]', b => b.dataset.look === look);
+  $('print-label').textContent = { practice: 'Print worksheet', cards: 'Print cards' }[state.view] || 'Print';
+  $('btn-print').title = { practice: 'Print the drill as a worksheet, with an answer key', cards: 'Print the flash cards' }[state.view] || 'Print this reading';
   $('opt-safe').checked = state.safe === '1';
   $('opt-vn').checked = state.vn === '1';
   $('opt-size').value = state.size;
@@ -198,7 +215,9 @@ function syncControls() {
 
 function wire() {
   applyTheme(savedTheme());
-  $('theme-btn').addEventListener('click', () => applyTheme(THEMES[(THEMES.indexOf(savedTheme()) + 1) % THEMES.length]));
+  document.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themePick)));
+  for (const id of Object.keys(POP_ANCHOR)) $(id).addEventListener('beforetoggle', e => { if (e.newState === 'open') placePop(e.target); });
+  window.addEventListener('resize', () => document.querySelectorAll('.pop:popover-open').forEach(placePop));
   window.addEventListener('hashchange', () => {
     const prev = state.view;
     state = parseHash(); writeHash(); syncControls(); syncAliyot(); syncChapters(); render();
@@ -210,9 +229,9 @@ function wire() {
   $('sel-parasha').addEventListener('change', e => reselect({ p: e.target.value, a: 'all' }));
   $('sel-date').addEventListener('change', e => { if (e.target.value) reselect({ d: e.target.value, rd: '0', a: 'all' }); });
   $('sel-reading').addEventListener('change', e => reselect({ rd: e.target.value, a: 'all' }));
-  $('sel-cycle').addEventListener('change', e => reselect({ cy: e.target.value }));
+  document.querySelectorAll('[data-cy]').forEach(b => b.addEventListener('click', () => reselect({ cy: b.dataset.cy })));
   $('sel-tyear').addEventListener('change', e => reselect({ ty: e.target.value }));
-  $('opt-il').addEventListener('change', e => reselect({ il: e.target.checked ? '1' : '0', rd: '0' }));
+  document.querySelectorAll('[data-il]').forEach(b => b.addEventListener('click', () => reselect({ il: b.dataset.il, rd: '0' })));
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-go-date]');
     if (b) reselect({ d: b.dataset.goDate, rd: '0', a: 'all' });
@@ -221,8 +240,11 @@ function wire() {
   $('sel-book').addEventListener('change', async e => { state.b = e.target.value; state.c = '1'; state.r = ''; await syncChapters(); set({}); });
   $('sel-chapter').addEventListener('change', e => set({ c: e.target.value, r: '' }));
   $('sel-range').addEventListener('change', e => set({ r: e.target.value.trim() }));
-  document.querySelectorAll('[data-font]').forEach(b => b.addEventListener('click', () => set({ font: b.dataset.font })));
-  $('sel-pair').addEventListener('change', e => set({ pair: e.target.value }));
+  // one choice of look sets the typeface and, beside the Chumash, what it's paired with
+  document.querySelectorAll('[data-look]').forEach(b => b.addEventListener('click', () => {
+    const [font, pair] = b.dataset.look.split('/');
+    set(pair ? { font, pair } : { font });
+  }));
   $('opt-safe').addEventListener('change', e => set({ safe: e.target.checked ? '1' : '0' }));
   $('opt-vn').addEventListener('change', e => set({ vn: e.target.checked ? '1' : '0' }));
   $('opt-size').addEventListener('input', e => set({ size: e.target.value }, false));
@@ -234,10 +256,8 @@ function wire() {
   $('drill-font').addEventListener('change', redrill());
   $('drill-new').addEventListener('click', redrill({ newSet: true }));
   $('drill-reveal').addEventListener('change', e => $('drill-lines').classList.toggle('reveal-all', e.target.checked));
-  $('drill-print').addEventListener('click', () => window.print());
   // cards
   for (const id of ['card-deck', 'card-front', 'card-layout']) $(id).addEventListener('change', () => render());
-  $('cards-print').addEventListener('click', () => window.print());
 }
 
 // ---------------------------------------------------------------------------
@@ -255,6 +275,8 @@ async function render() {
     else {
       const [sel, T] = await Promise.all([resolve(state), tropeData()]);
       if (token !== renderToken) return;
+      $('rb-main').textContent = sel.title.en;
+      $('rb-sub').textContent = sel.title.sub;
       const st = S();
       // wait for the fonts this view uses so trope views never flash raw letters
       const cls = { chumash: st.safe ? 'f-chumash-safe' : 'f-chumash', scroll: st.safe ? 'f-scroll-safe' : 'f-scroll', trope: 'f-trope', tropeL: 'f-tropeL' };
