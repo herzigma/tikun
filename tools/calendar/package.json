@@ -1,0 +1,15 @@
+{
+  "name": "tikun-calendar",
+  "private": true,
+  "description": "Build-time only: writes docs/data/calendar.json from hebcal's reading schedule",
+  "type": "module",
+  "scripts": {
+    "build": "node build_calendar.mjs"
+  },
+  "dependencies": {
+    "@hebcal/core": "6.17.0",
+    "@hebcal/hdate": "0.23.1",
+    "@hebcal/leyning": "10.1.1",
+    "@hebcal/triennial": "6.4.1"
+  }
+}

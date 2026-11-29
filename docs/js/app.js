@@ -1,12 +1,15 @@
 // Tikun app: state, routing, controls.
-import { meta, tropeData, resolve, fmtRange, ALIYAH_HE, MAFTIR_HE } from './data.js';
-import { FAMILY_NAME } from './text.js';
+import { meta, tropeData, resolve, fmtRange, aliyotSpans, ALIYAH_HE, MAFTIR_HE } from './data.js';
+import { FAMILY_NAME, esc } from './text.js';
 import { renderRead } from './read.js';
 import { renderPractice, renderDrill } from './practice.js';
 import { renderCards } from './cards.js';
 import { renderFonts, renderAbout } from './pages.js';
+import * as Cal from './calendar.js';
 
-const DEFAULTS = { view: 'read', pick: 'parasha', p: 'bereshit', a: '1', b: 'genesis', c: '1', r: '', font: 'chumash', pair: 'scroll', safe: '0', vn: '1', size: '28' };
+// d: date (YYYY-MM-DD), rd: which of the day's readings, il: Israel schedule,
+// cy: full kriyah or triennial, ty: triennial year (blank = this year)
+const DEFAULTS = { view: 'read', pick: 'parasha', p: 'bereshit', a: '1', b: 'genesis', c: '1', r: '', d: '', rd: '0', il: '0', cy: 'full', ty: '', font: 'chumash', pair: 'scroll', safe: '0', vn: '1', size: '28' };
 const KEYS = Object.keys(DEFAULTS).filter(k => k !== 'view');
 const $ = id => document.getElementById(id);
 
@@ -25,6 +28,8 @@ function parseHash() {
   for (const k of KEYS) if (q.has(k)) st[k] = q.get(k);
   // a chapter link without a verse range means the whole chapter, not a saved range
   if (q.has('c') && !q.has('r')) st.r = '';
+  // the scroll-columns view used to be its own button
+  if (st.font === 'columns') { st.font = 'tikkun'; st.pair = 'columns'; }
   return st;
 }
 
@@ -33,7 +38,7 @@ const S = () => ({ ...state, safe: state.safe === '1', vn: state.vn === '1', siz
 
 function writeHash(replace = true) {
   const q = new URLSearchParams();
-  const relevant = state.pick === 'parasha' ? ['pick', 'p', 'a'] : ['pick', 'b', 'c', 'r'];
+  const relevant = { parasha: ['pick', 'p', 'a', 'cy', 'ty'], chapter: ['pick', 'b', 'c', 'r'], date: ['pick', 'd', 'rd', 'a', 'cy', 'il'] }[state.pick];
   for (const k of [...relevant, 'font', 'pair', 'safe', 'vn', 'size']) if (state[k] !== '' && state[k] != null) q.set(k, state[k]);
   const h = `#/${state.view}?${q}`;
   if (location.hash !== h) (replace ? history.replaceState : history.pushState).call(history, null, '', h);
@@ -59,16 +64,66 @@ async function buildSelectors() {
   $('sel-book').innerHTML = m.books.map(b => `<option value="${b.id}">${b.name} · ${b.he}</option>`).join('');
 }
 
+/** "Aliyah 3 · שְׁלִישִׁי (34:13–17)"; a part from another book names the book. */
+function aliyahOption(x, mainBook, m, value = x[0]) {
+  const [k, bid, c1, v1, c2, v2] = x;
+  const name = k === 'M' ? `Maftir · ${MAFTIR_HE}‎` : `Aliyah ${k}${ALIYAH_HE[k - 1] ? ` · ${ALIYAH_HE[k - 1]}‎` : ''}`;
+  const where = bid === mainBook ? fmtRange([c1, v1, c2, v2]) : `${m.books.find(b => b.id === bid).name} ${fmtRange([c1, v1, c2, v2])}`;
+  return `<option value="${value}">${name} (${where})</option>`;
+}
+
+/** Whole-reading verses in the reading's main book: "41:1–44:17" or "32:11–14, 34:1–10". */
+function wholeSpan(list, m) {
+  return aliyotSpans(m, list).filter(s => s.book.id === list[0][1]).map(s => fmtRange(s.range)).join(', ');
+}
+
+/** Fill the reading / triennial-year / aliyah pickers for the current state. */
 async function syncAliyot() {
   const m = await meta();
-  const p = m.parashot.find(x => x.id === state.p) || m.parashot[0];
-  const opts = [`<option value="all">Whole parasha (${fmtRange(p.range)})</option>`];
-  p.aliyot.forEach((r, i) => opts.push(`<option value="${i + 1}">Aliyah ${i + 1} · ${ALIYAH_HE[i]}‎ (${fmtRange(r)})</option>`));
-  if (p.maftir) opts.push(`<option value="m">Maftir · ${MAFTIR_HE}‎ (${fmtRange(p.maftir)})</option>`);
-  (p.weekday || []).forEach((r, i) => opts.push(`<option value="w${i + 1}">Weekday ${i + 1} (${fmtRange(r)})</option>`));
-  $('sel-aliyah').innerHTML = opts.join('');
-  if (![...$('sel-aliyah').options].some(o => o.value === state.a)) state.a = 'all';
-  $('sel-aliyah').value = state.a;
+  const tySel = $('sel-tyear'), rdSel = $('sel-reading'), al = $('sel-aliyah');
+  tySel.hidden = !(state.pick === 'parasha' && state.cy === 'tri');
+  rdSel.hidden = true;
+  const opts = [];
+  if (state.pick === 'date') {
+    const cal = await Cal.calendar();
+    if (!state.d) state.d = Cal.shabbatOnOrAfter(Cal.todayISO());
+    $('sel-date').value = state.d;
+    const rs = Cal.readingsOn(cal, state.d, state.il === '1', state.cy === 'tri');
+    if (+state.rd >= rs.length) state.rd = '0';
+    if (rs.length > 1) {
+      rdSel.innerHTML = rs.map((r, i) => `<option value="${i}">${esc(r.en)}</option>`).join('');
+      rdSel.value = state.rd;
+      rdSel.hidden = false;
+    }
+    const r = rs[+state.rd];
+    if (r) {
+      const span = wholeSpan(r.a, m);
+      opts.push(`<option value="all">${r.kind === 'weekday' ? 'All three aliyot' : 'Whole reading'}${span ? ` (${span})` : ''}</option>`);
+      for (const x of r.a) opts.push(aliyahOption(x, r.a[0][1], m));
+    }
+  } else if (state.pick === 'parasha') {
+    const p = m.parashot.find(x => x.id === state.p) || m.parashot[0];
+    if (state.cy === 'tri') {
+      const cal = await Cal.calendar();
+      const cur = Cal.triennialYear(Cal.hebrewYear(cal, Cal.todayISO()) || 5786);
+      tySel.innerHTML = [1, 2, 3].map(y => `<option value="${y}">Triennial year ${y}${y === cur ? ' (this year)' : ''}</option>`).join('');
+      tySel.value = String(+state.ty || cur);
+      const { reading } = Cal.triennialReading(cal, m.parashot, p.id, +tySel.value);
+      if (reading) {
+        opts.push(`<option value="all">Whole reading (${wholeSpan(reading.a, m)})</option>`);
+        for (const x of reading.a) opts.push(aliyahOption(x, reading.a[0][1], m, x[0] === 'M' ? 'm' : x[0]));
+      } else opts.push('<option value="all">Whole reading</option>');
+    } else {
+      opts.push(`<option value="all">Whole parasha (${fmtRange(p.range)})</option>`);
+      p.aliyot.forEach((r, i) => opts.push(`<option value="${i + 1}">Aliyah ${i + 1} · ${ALIYAH_HE[i]}‎ (${fmtRange(r)})</option>`));
+      if (p.maftir) opts.push(`<option value="m">Maftir · ${MAFTIR_HE}‎ (${fmtRange(p.maftir)})</option>`);
+    }
+    (p.weekday || []).forEach((r, i) => opts.push(`<option value="w${i + 1}">Weekday ${i + 1} (${fmtRange(r)})</option>`));
+  }
+  al.innerHTML = opts.join('');
+  al.hidden = !opts.length;
+  if (![...al.options].some(o => o.value === state.a)) state.a = 'all';
+  al.value = state.a;
 }
 
 async function syncChapters() {
@@ -81,12 +136,19 @@ async function syncChapters() {
 
 function syncControls() {
   document.body.dataset.view = state.view;
-  document.body.dataset.font = state.font;
+  document.body.dataset.layout = state.font === 'tikkun' && state.pair === 'columns' ? 'columns' : '';
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.view === state.view));
   document.querySelectorAll('.tabs a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   document.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === state.pick)));
   document.querySelector('.pick-parasha').hidden = state.pick !== 'parasha';
   document.querySelector('.pick-chapter').hidden = state.pick !== 'chapter';
+  document.querySelector('.pick-date').hidden = state.pick !== 'date';
+  document.querySelector('.pick-aliyah').hidden = state.pick === 'chapter';
+  document.querySelector('.pick-cycle').hidden = state.pick === 'chapter';
+  document.querySelector('.pick-il').hidden = state.pick !== 'date';
+  $('sel-cycle').value = state.cy;
+  $('opt-il').checked = state.il === '1';
+  if (state.d) $('sel-date').value = state.d;
   $('sel-parasha').value = state.p;
   $('sel-book').value = state.b;
   $('sel-range').value = state.r;
@@ -105,8 +167,19 @@ function wire() {
     state = parseHash(); writeHash(); syncControls(); syncAliyot(); syncChapters(); render();
     if (state.view !== prev) window.scrollTo(0, 0);
   });
-  document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => set({ pick: b.dataset.pick })));
-  $('sel-parasha').addEventListener('change', async e => { state.p = e.target.value; state.a = 'all'; await syncAliyot(); set({}); });
+  // changes that alter which aliyot exist: update state, rebuild the pickers, then render
+  const reselect = async patch => { Object.assign(state, patch); await syncAliyot(); set({}); };
+  document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => reselect({ pick: b.dataset.pick })));
+  $('sel-parasha').addEventListener('change', e => reselect({ p: e.target.value, a: 'all' }));
+  $('sel-date').addEventListener('change', e => { if (e.target.value) reselect({ d: e.target.value, rd: '0', a: 'all' }); });
+  $('sel-reading').addEventListener('change', e => reselect({ rd: e.target.value, a: 'all' }));
+  $('sel-cycle').addEventListener('change', e => reselect({ cy: e.target.value }));
+  $('sel-tyear').addEventListener('change', e => reselect({ ty: e.target.value }));
+  $('opt-il').addEventListener('change', e => reselect({ il: e.target.checked ? '1' : '0', rd: '0' }));
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go-date]');
+    if (b) reselect({ d: b.dataset.goDate, rd: '0', a: 'all' });
+  });
   $('sel-aliyah').addEventListener('change', e => set({ a: e.target.value }));
   $('sel-book').addEventListener('change', async e => { state.b = e.target.value; state.c = '1'; state.r = ''; await syncChapters(); set({}); });
   $('sel-chapter').addEventListener('change', e => set({ c: e.target.value, r: '' }));
@@ -148,9 +221,9 @@ async function render() {
       const st = S();
       // wait for the fonts this view uses so trope views never flash raw letters
       const cls = { chumash: st.safe ? 'f-chumash-safe' : 'f-chumash', scroll: st.safe ? 'f-scroll-safe' : 'f-scroll', trope: 'f-trope', tropeL: 'f-tropeL' };
+      cls.columns = cls.scroll;
       const fams = state.view !== 'read' ? ['f-chumash', 'f-chumash-safe', 'f-trope', 'f-tropeL']
-        : state.font === 'columns' ? [cls.chumash, cls.scroll]
-          : [state.font === 'tikkun' ? cls.chumash : null, cls[state.font === 'tikkun' ? state.pair : state.font]];
+        : [state.font === 'tikkun' ? cls.chumash : null, cls[state.font === 'tikkun' ? state.pair : state.font]];
       await Promise.all(fams.filter(Boolean).map(c => document.fonts.load(`20px "${FAMILY_NAME[c]}"`, 'א֑')));
       if (token !== renderToken) return;
       if (state.view === 'read') await renderRead(sel, st);

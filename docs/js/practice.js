@@ -1,5 +1,5 @@
 // Practice view: real trope combinations in the reading, and chantable drills.
-import { versesIn, fmtRange } from './data.js';
+import { versesOfSel } from './data.js';
 import { FONTS, comboSlice, phraseText, placeholderSeq, namesHe, namesEn, esc, rng } from './text.js';
 
 let drillSeed = Date.now() % 100000;
@@ -8,9 +8,9 @@ let drillReading = '';
 
 export function occurrences(sel) {
   const occ = [];
-  for (const vs of versesIn(sel.bookData, sel.range)) {
+  for (const vs of versesOfSel(sel)) {
     if (!vs.combos) continue;
-    for (const [s, e, k] of vs.combos) occ.push({ c: vs.c, v: vs.v, s, e, k, toks: vs.toks });
+    for (const [s, e, k] of vs.combos) occ.push({ c: vs.c, v: vs.v, s, e, k, toks: vs.toks, ref: `${vs.bookName} ${vs.c}:${vs.v}` });
   }
   return occ;
 }
@@ -28,11 +28,11 @@ function comboRow(T, TM, k, n, safe) {
   </div>`;
 }
 
-function occList(occ, k, safe, bookName) {
+function occList(occ, k, safe) {
   const rows = occ.filter(o => o.k === k);
   const shown = rows.slice(0, 40).map(o => {
     const toks = comboSlice(o.toks, o.s, o.e);
-    return `<div class="occ-row"><span class="ref">${bookName} ${o.c}:${o.v}</span>
+    return `<div class="occ-row"><span class="ref">${o.ref}</span>
       <span class="heb ${safe ? 'f-chumash-safe' : 'f-chumash'}">${phraseText(toks, 'qere')}</span>
       <span class="heb f-trope">${phraseText(toks, 'trope')}</span></div>`;
   }).join('');
@@ -63,7 +63,7 @@ export function renderCombos(sel, T, state) {
     const open = row.getAttribute('aria-expanded') === 'true';
     row.setAttribute('aria-expanded', String(!open));
     if (open) row.nextElementSibling?.classList.contains('occ') && row.nextElementSibling.remove();
-    else row.insertAdjacentHTML('afterend', occList(occ, +row.dataset.k, state.safe, sel.book.name));
+    else row.insertAdjacentHTML('afterend', occList(occ, +row.dataset.k, state.safe));
   };
 }
 
@@ -108,7 +108,7 @@ function lineHTML(i, line, TM, T, fontCls, safe) {
 
 export function renderDrill(sel, T, state, opts = {}) {
   if (opts.newSet) { drillSeed = (drillSeed * 7 + 13) % 1000003; drillOffset += +document.getElementById('drill-count').value; }
-  const readingKey = `${sel.book.id}:${sel.range.join(',')}`;
+  const readingKey = JSON.stringify(sel.parts.map(p => [p.book.id, p.range]));
   if (opts.reset || readingKey !== drillReading) drillOffset = 0;
   drillReading = readingKey;
   const TM = tropeMap(T);
@@ -117,7 +117,7 @@ export function renderDrill(sel, T, state, opts = {}) {
   const fontKey = document.getElementById('drill-font').value;
   const fontCls = FONTS[fontKey].cls(false);
   const rnd = rng(drillSeed + 1);
-  const verses = [...versesIn(sel.bookData, sel.range)].filter(v => v.combos && v.combos.length);
+  const verses = [...versesOfSel(sel)].filter(v => v.combos && v.combos.length);
   let lines = [];
   if (source === 'gen') {
     const allowed = new Set(verses.flatMap(v => v.combos.map(c => c[2])));
@@ -138,7 +138,7 @@ export function renderDrill(sel, T, state, opts = {}) {
       combos: v.combos.map(c => c[2]),
       trope: phraseText(v.toks, 'trope'),
       words: phraseText(v.toks, 'qere'),
-      ref: `${sel.book.name} ${v.c}:${v.v}`,
+      ref: `${v.bookName} ${v.c}:${v.v}`,
     }));
   }
   const html = lines.map((l, i) => lineHTML(i, l, TM, T, fontCls, state.safe)).join('');
@@ -156,6 +156,11 @@ export function renderDrill(sel, T, state, opts = {}) {
 export function renderPractice(sel, T, state) {
   document.getElementById('practice-title').innerHTML =
     `<span class="he" lang="he">${esc(sel.title.he)}</span><span>${esc(sel.title.en)}</span><span class="ref">${esc(sel.title.sub)}</span>`;
+  if (!sel.parts.length) {
+    document.getElementById('combo-table').innerHTML = `<p class="hint">${esc(sel.note || 'Nothing to practice.')}</p>`;
+    document.getElementById('drill-lines').innerHTML = '';
+    return;
+  }
   renderCombos(sel, T, state);
   renderDrill(sel, T, state);
 }

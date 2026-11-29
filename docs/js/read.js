@@ -5,11 +5,12 @@ import { renderColumns } from './columns.js';
 
 function markerHTML(n) {
   if (n === 'M') return `<span class="aliyah">Maftir <span class="he">${MAFTIR_HE}</span></span>`;
-  return `<span class="aliyah">${n} <span class="he">${ALIYAH_HE[n - 1]}</span></span>`;
+  const he = ALIYAH_HE[n - 1];
+  return `<span class="aliyah">${n}${he ? ` <span class="he">${he}</span>` : ''}</span>`;
 }
 
-function markersAt(sel, c, v) {
-  return sel.markers.filter(m => m.c === c && m.v === v).map(m => markerHTML(m.n)).join('');
+function markersAt(part, c, v) {
+  return part.markers.filter(m => m.c === c && m.v === v).map(m => markerHTML(m.n)).join('');
 }
 
 function vnHTML(c, v, first) {
@@ -17,14 +18,17 @@ function vnHTML(c, v, first) {
   return `<span class="vn">${v}</span>`;
 }
 
+/** Heading for the second and later parts of a reading (e.g. a maftir from another book). */
+const partHead = part => (part.label ? `<h2 class="part-head">${esc(part.label)}</h2>` : '');
+
 /** Flowing text, paragraph per petucha, gap per setuma (like a Chumash or scroll column). */
-function flowHTML(sel, fontKey, safe) {
+function flowHTML(part, fontKey, safe) {
   const mode = FONTS[fontKey].mode;
   const paras = [];
   let cur = [];
   let first = true;
-  for (const vs of versesIn(sel.bookData, sel.range)) {
-    let html = markersAt(sel, vs.c, vs.v) + vnHTML(vs.c, vs.v, first);
+  for (const vs of versesIn(part.bookData, part.range)) {
+    let html = markersAt(part, vs.c, vs.v) + vnHTML(vs.c, vs.v, first);
     first = false;
     const words = [];
     for (const p of pieces(vs.toks, mode)) {
@@ -37,15 +41,16 @@ function flowHTML(sel, fontKey, safe) {
     if (html.trim()) cur.push(html);
   }
   if (cur.length) paras.push(cur.join(''));
-  return `<div class="heb ${FONTS[fontKey].cls(safe)}">${paras.map(p => `<p>${p}</p>`).join('')}</div>`;
+  return `${partHead(part)}<div class="heb ${FONTS[fontKey].cls(safe)}">${paras.map(p => `<p>${p}</p>`).join('')}</div>`;
 }
 
 /** Side by side: one row per verse, Chumash on the right, the paired font on the left. */
-function tikkunHTML(sel, pairKey, safe) {
+function tikkunHTML(part, pairKey, safe) {
   const rows = [];
   let first = true;
-  for (const vs of versesIn(sel.bookData, sel.range)) {
-    const mk = markersAt(sel, vs.c, vs.v);
+  if (part.label) rows.push(`<tr class="part-row"><td colspan="2">${partHead(part)}</td></tr>`);
+  for (const vs of versesIn(part.bookData, part.range)) {
+    const mk = markersAt(part, vs.c, vs.v);
     if (mk) rows.push(`<tr class="aliyah-row"><td colspan="2" class="heb f-chumash">${mk}</td></tr>`);
     const cell = key => {
       const ps = pieces(vs.toks, FONTS[key].mode);
@@ -56,7 +61,14 @@ function tikkunHTML(sel, pairKey, safe) {
     const brk = vs.toks.some(t => Array.isArray(t) && t[0] === 'b');
     rows.push(`<tr${brk ? ' class="brk"' : ''}>${cell('chumash')}${cell(pairKey)}</tr>`);
   }
-  return `<table class="tikkun"><tbody>${rows.join('')}</tbody></table>`;
+  return rows.join('');
+}
+
+/** No reading to show (a day without Torah reading, or outside the calendar). */
+export function emptyHTML(sel) {
+  const btn = (iso, label) => (iso ? `<button type="button" class="btn" data-go-date="${iso}">${label}</button>` : '');
+  const near = sel.near ? `<p>${btn(sel.near.prev, '← Previous reading day')} ${btn(sel.near.next, 'Next reading day →')}</p>` : '';
+  return `<div class="panel note"><p>${esc(sel.note || 'Nothing to show.')}</p>${near}</div>`;
 }
 
 export async function renderRead(sel, state) {
@@ -64,6 +76,14 @@ export async function renderRead(sel, state) {
     `<span class="he" lang="he">${esc(sel.title.he)}</span><span>${esc(sel.title.en)}</span><span class="ref">${esc(sel.title.sub)}</span>`;
   const body = document.getElementById('read-body');
   body.classList.toggle('no-vn', !state.vn);
-  if (state.font === 'columns') return renderColumns(sel, state, body);
-  body.innerHTML = state.font === 'tikkun' ? tikkunHTML(sel, state.pair, state.safe) : flowHTML(sel, state.font, state.safe);
+  const note = sel.parts.length && sel.note ? `<p class="hint">${esc(sel.note)}</p>` : '';
+  if (!sel.parts.length) { body.innerHTML = emptyHTML(sel); return; }
+  if (state.font === 'tikkun' && state.pair === 'columns') {
+    await renderColumns(sel, state, body);
+    body.insertAdjacentHTML('afterbegin', note);
+    return;
+  }
+  body.innerHTML = note + (state.font === 'tikkun'
+    ? `<table class="tikkun"><tbody>${sel.parts.map(p => tikkunHTML(p, state.pair, state.safe)).join('')}</tbody></table>`
+    : sel.parts.map(p => flowHTML(p, state.font, state.safe)).join(''));
 }
