@@ -24,12 +24,19 @@
   --text-size: 28px;
   color-scheme: light dark;
 }
+/* theme: follows the device unless the header button picks Light or Dark (data-theme on <html>) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #17150f; --panel: #211e17; --ink: #ece6da; --muted: #a59c8c; --rule: #3a352a;
     --accent: #8fb0e0; --accent-ink: #10131a; --accent-soft: #24304a; --gold: #e0b45a; --gold-soft: #3a3020; --hl: #4a3f12;
   }
 }
+:root[data-theme="dark"] {
+  --paper: #17150f; --panel: #211e17; --ink: #ece6da; --muted: #a59c8c; --rule: #3a352a;
+  --accent: #8fb0e0; --accent-ink: #10131a; --accent-soft: #24304a; --gold: #e0b45a; --gold-soft: #3a3020; --hl: #4a3f12;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -48,6 +55,9 @@ h1, h2, h3 { line-height: 1.2; }
 .tabs a { padding: 7px 12px; border-radius: 8px; text-decoration: none; color: var(--muted); font-weight: 550; }
 .tabs a:hover { background: var(--accent-soft); color: var(--ink); }
 .tabs a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.theme-btn { margin-left: auto; font: inherit; font-size: 13px; font-weight: 550; color: var(--muted); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.theme-btn:hover { color: var(--ink); border-color: var(--accent); }
+.theme-btn svg { width: 15px; height: 15px; }
 
 /* ---------- toolbar ---------- */
 .toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 10px 20px; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
@@ -228,7 +238,10 @@ body[data-view="read"][data-layout="columns"] main { max-width: none; }
 
 /* ---------- print ---------- */
 @media print {
-  :root { --paper: #fff; --panel: #fff; --ink: #000; --muted: #555; --rule: #bbb; --gold: #6b4a0e; --gold-soft: #fff; }
+  /* paper is always light, whatever the screen theme (these selectors outrank the dark ones) */
+  :root, :root[data-theme], :root:not([data-theme="light"]) {
+    --paper: #fff; --panel: #fff; --ink: #000; --muted: #555; --rule: #bbb; --gold: #6b4a0e; --gold-soft: #fff;
+    --accent: #2b4c7e; --accent-ink: #fff; --accent-soft: #e6ecf5; color-scheme: light; }
   body { background: #fff; font-size: 11pt; }
   .no-print, .site-header, .toolbar, .site-footer, .loading { display: none !important; }
   main { max-width: none; padding: 0; }
