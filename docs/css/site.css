@@ -119,8 +119,9 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 20px 60px; outline: none;
    scroll's own lines (only the lines that hold the reading).
    --ws / --wc: column widths in each pane's em (about the 90th-percentile natural line);
    columns.js sets each line's --sx to stretch or narrow its letters to the width. */
-/* the reading uses the whole window, so the text can be zoomed up to its full width */
-body[data-view="read"] main { max-width: none; }
+/* scroll views (Scroll, and Side by side with Scroll) may use the whole window, so they can be
+   zoomed up to full width; Chumash and Trope text keeps a readable measure */
+body[data-view="read"][data-layout="columns"] main { max-width: none; }
 .tk { container-type: inline-size; direction: rtl; --k: .9; --pitch: 1.8; --ws: 19; --wc: 22;
   /* ems needed across the page: side by side, and stacked on a phone */
   --wide: calc(var(--ws) + var(--k) * var(--wc) + 1.8); --narrow: max(var(--ws), var(--k) * var(--wc)); }

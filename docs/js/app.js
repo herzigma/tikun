@@ -147,7 +147,7 @@ async function syncChapters() {
 
 function syncControls() {
   document.body.dataset.view = state.view;
-  document.body.dataset.layout = state.font === 'tikkun' && state.pair === 'scroll' ? 'columns' : '';
+  document.body.dataset.layout = state.font === 'scroll' || (state.font === 'tikkun' && state.pair === 'scroll') ? 'columns' : '';
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.view === state.view));
   document.querySelectorAll('.tabs a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   document.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === state.pick)));
