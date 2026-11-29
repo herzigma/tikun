@@ -81,6 +81,7 @@ async function syncChapters() {
 
 function syncControls() {
   document.body.dataset.view = state.view;
+  document.body.dataset.font = state.font;
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.view === state.view));
   document.querySelectorAll('.tabs a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   document.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === state.pick)));
@@ -146,13 +147,13 @@ async function render() {
       if (token !== renderToken) return;
       const st = S();
       // wait for the fonts this view uses so trope views never flash raw letters
-      const fams = state.view === 'read'
-        ? [state.font === 'tikkun' ? (st.safe ? 'f-chumash-safe' : 'f-chumash') : null,
-          { chumash: st.safe ? 'f-chumash-safe' : 'f-chumash', scroll: st.safe ? 'f-scroll-safe' : 'f-scroll', trope: 'f-trope', tropeL: 'f-tropeL' }[state.font === 'tikkun' ? state.pair : state.font]]
-        : ['f-chumash', 'f-chumash-safe', 'f-trope', 'f-tropeL'];
+      const cls = { chumash: st.safe ? 'f-chumash-safe' : 'f-chumash', scroll: st.safe ? 'f-scroll-safe' : 'f-scroll', trope: 'f-trope', tropeL: 'f-tropeL' };
+      const fams = state.view !== 'read' ? ['f-chumash', 'f-chumash-safe', 'f-trope', 'f-tropeL']
+        : state.font === 'columns' ? [cls.chumash, cls.scroll]
+          : [state.font === 'tikkun' ? cls.chumash : null, cls[state.font === 'tikkun' ? state.pair : state.font]];
       await Promise.all(fams.filter(Boolean).map(c => document.fonts.load(`20px "${FAMILY_NAME[c]}"`, 'א֑')));
       if (token !== renderToken) return;
-      if (state.view === 'read') renderRead(sel, st);
+      if (state.view === 'read') await renderRead(sel, st);
       else if (state.view === 'practice') renderPractice(sel, T, st);
       else if (state.view === 'cards') renderCards(sel, T, st);
       document.title = `${sel.title.en}: ${state.view === 'read' ? 'Read' : state.view === 'practice' ? 'Practice' : 'Flash cards'} · Tikun`;

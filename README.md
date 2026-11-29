@@ -20,6 +20,7 @@ All of it is done inside the fonts with OpenType rules, so it works in browsers,
 `docs/` is a static site, published with GitHub Pages:
 
 - **Read & print**: any parasha, aliyah (with maftir and the weekday aliyot), or chapter/verse range, in any typeface or two side by side, ready to print.
+- **Scroll columns**: the reading as it sits in a standard Torah scroll: 245 columns of 42 lines, each column opening with a vav, line breaks where a scribe makes them, setuma gaps, and the Song of the Sea and Ha'azinu set out as they are written. The Chumash text runs line for line beside each column, as in a printed tikun, and each column prints on its own page.
 - **Practice**: every trope combination that really occurs in the reading, grouped by family, with counts and every place it occurs. Drills use whole verses from the reading, or new verses built only from combination-to-combination transitions found in the Torah.
 - **Flash cards**: the 29 standard combination cards, single symbols, or the combinations and phrases of your reading, for 5×3 index cards or letter paper (two-sided or fold-over).
 
@@ -31,10 +32,13 @@ Requires Python 3.10+ with `fonttools brotli uharfbuzz freetype-py pillow`.
 pip install fonttools brotli uharfbuzz freetype-py pillow
 python tools/fetch_sources.py   # downloads text, aliyot and source fonts into build/
 python tools/build_data.py      # -> docs/data/
+python tools/build_columns.py   # -> docs/data/columns.json (scroll line breaks)
 python tools/build_fonts.py     # -> docs/fonts/
 python tools/qa_fonts.py        # shapes the whole Torah with HarfBuzz and checks the fonts
 python tools/serve.py           # preview at http://127.0.0.1:8765
 ```
+
+`build_columns.py` takes only the line breaks from tikkun.io's layout and matches them word for word to our own text; it fails if any word is left off a line or placed twice.
 
 `qa_fonts.py` checks that every divine name is substituted (and lists every substituted form so false positives can be reviewed), that the trope fonts never show a letter or vowel, that every verse has exactly one silluq, and that no glyph is missing.
 
@@ -48,6 +52,7 @@ python tools/serve.py           # preview at http://127.0.0.1:8765
 
 - Torah text: [Miqra according to the Masorah](https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94), CC BY-SA, via the [Sefaria](https://www.sefaria.org) API. `docs/data/` is CC BY-SA as well.
 - Aliyot: [hebcal-leyning](https://github.com/hebcal/hebcal-leyning), BSD-2-Clause.
+- Scroll column layout: [tikkun.io](https://github.com/akivajgordon/tikkun.io) (Akiva Gordon), MIT. See [`docs/data/columns-LICENSE.txt`](docs/data/columns-LICENSE.txt).
 - Tikun Chumash / Trope fonts: derived from [Ezra SIL](https://software.sil.org/ezra/) 2.51, with trope marks from [Noto Serif Hebrew](https://github.com/notofonts/hebrew) 2.004; both SIL Open Font License 1.1. See [`docs/fonts/OFL.txt`](docs/fonts/OFL.txt).
 - Tikun Scroll fonts: derived from Stam Ashkenaz CLM (Yoram Gnat, [Culmus](https://culmus.sourceforge.io/)), GPL v2 with the font exception. See [`docs/fonts/GPL-2.0.txt`](docs/fonts/GPL-2.0.txt).
 - Code (site and tools): MIT, see [`LICENSE`](LICENSE).
