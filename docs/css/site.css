@@ -46,23 +46,31 @@ h1, h2, h3 { line-height: 1.2; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
 
-/* ---------- header / nav ---------- */
-.site-header { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 10px 20px; border-bottom: 1px solid var(--rule); background: var(--panel); }
+/* ---------- header: brand, the reading, what to do with it, and three menus ---------- */
+.site-header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px 18px; padding: 8px 20px; border-bottom: 1px solid var(--rule); background: var(--panel); }
 .brand { display: flex; align-items: baseline; gap: 8px; text-decoration: none; color: var(--ink); }
 .brand-he { font: 30px/1 "Tikun Chumash", serif; }
 .brand-en { font-weight: 650; letter-spacing: .02em; color: var(--accent); }
-.tabs { display: flex; gap: 2px; flex-wrap: wrap; }
-.tabs a { padding: 7px 12px; border-radius: 8px; text-decoration: none; color: var(--muted); font-weight: 550; }
+.reading-btn { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 24em; font: inherit; text-align: left; color: var(--ink); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 10px; padding: 5px 10px 5px 12px; cursor: pointer; }
+.reading-btn:hover, .reading-btn:focus-visible { border-color: var(--accent); }
+.rb-text { display: flex; flex-direction: column; min-width: 0; }
+.rb-main { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rb-sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reading-btn .chev { flex: none; width: 16px; height: 16px; color: var(--accent); }
+.tabs { display: flex; gap: 2px; }
+.tabs a { padding: 7px 12px; border-radius: 8px; text-decoration: none; color: var(--muted); font-weight: 550; white-space: nowrap; }
 .tabs a:hover { background: var(--accent-soft); color: var(--ink); }
 .tabs a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
-.theme-btn { margin-left: auto; font: inherit; font-size: 13px; font-weight: 550; color: var(--muted); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.theme-btn:hover { color: var(--ink); border-color: var(--accent); }
-.theme-btn svg { width: 15px; height: 15px; }
+.hdr-tools { display: flex; gap: 6px; margin-left: auto; }
+.tool-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 38px; height: 36px; padding: 0 10px; font: inherit; font-weight: 550; color: var(--muted); background: transparent; border: 1px solid var(--rule); border-radius: 9px; cursor: pointer; }
+.tool-btn:hover, .tool-btn:focus-visible { color: var(--ink); border-color: var(--accent); }
+.tool-btn svg { width: 17px; height: 17px; flex: none; }
+.tool-btn .aa { font: 600 17px/1 Georgia, serif; letter-spacing: -.02em; }
+/* only what applies to this page: Cards has nothing to set in "Aa", Practice only the size */
+body[data-view="fonts"] :is(.reading-btn, #view-btn, #btn-print), body[data-view="about"] :is(.reading-btn, #view-btn, #btn-print),
+body[data-view="cards"] #view-btn, body[data-view="practice"] .look-group { display: none; }
 
-/* ---------- toolbar ---------- */
-.toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 10px 20px; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
-.tool-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.tool-group > span { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+/* ---------- controls ---------- */
 select, input[type="text"], input[type="date"], .btn { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 9px; min-height: 34px; }
 select { max-width: 15em; }
 .btn { cursor: pointer; font-weight: 550; }
@@ -75,9 +83,36 @@ select { max-width: 15em; }
 .check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
 .size { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
 .size input { width: 110px; }
-body[data-view="fonts"] .toolbar, body[data-view="about"] .toolbar { display: none; }
-body[data-view="cards"] #font-group, body[data-view="cards"] #opt-group .size, body[data-view="cards"] #opt-vn, body[data-view="cards"] label:has(#opt-vn) { display: none; }
-body[data-view="practice"] #font-group, body[data-view="practice"] label:has(#opt-vn) { display: none; }
+.link { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+
+/* ---------- menus (popovers) ---------- */
+.pop { position: fixed; inset: auto; margin: 0; width: min(380px, calc(100vw - 16px)); overflow: auto; padding: 14px 16px 16px; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18), 0 2px 6px rgba(0, 0, 0, .08); }
+.pop::backdrop { background: transparent; }
+#pop-view { width: min(340px, calc(100vw - 16px)); }
+#pop-settings { width: min(330px, calc(100vw - 16px)); }
+.pop .seg-full { display: flex; width: 100%; }
+.pop .seg-full button { flex: 1; }
+.pop .field { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.pop .field label, .pop .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
+.pop .field select, .pop .field input { width: 100%; max-width: none; }
+.pop .field-row { display: flex; gap: 10px; }
+.pop .field-row .field { flex: 1; min-width: 0; }
+.pop .opt { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.pop-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.pop-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+.pop-row { display: flex; margin-top: 14px; }
+.pop .check { white-space: normal; align-items: flex-start; }
+.pop .check input { margin-top: 3px; }
+.pop .check small { display: block; }
+.pop .size input { flex: 1; width: auto; }
+.pop-h { font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 4px 0 6px; }
+.pop-h + .looks + .pop-h, .looks + .pop-h { margin-top: 14px; }
+.looks { display: flex; flex-direction: column; gap: 2px; }
+.looks button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; font: inherit; text-align: left; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+.looks button:hover { background: var(--accent-soft); }
+.looks button small { color: var(--muted); font-size: 12.5px; }
+.looks button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.looks button[aria-pressed="true"] b::after { content: " ✓"; color: var(--accent); }
 
 /* ---------- layout ---------- */
 main { max-width: 980px; margin: 0 auto; padding: 18px 20px 60px; outline: none; }
@@ -91,6 +126,8 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 20px 60px; outline: none;
 .sheet-title .he { font: 30px/1.2 "Tikun Chumash", serif; }
 .sheet-title .ref { color: var(--muted); font-weight: 450; font-size: 15px; }
 .site-footer { max-width: 980px; margin: 0 auto; padding: 16px 20px 40px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--rule); }
+.foot-links { margin-top: 8px; font-size: 14px; }
+.foot-links a[aria-current="page"] { font-weight: 650; color: var(--ink); text-decoration: none; }
 
 /* ---------- Hebrew text ---------- */
 .heb { direction: rtl; text-align: justify; text-align-last: right; font-size: var(--text-size); line-height: 1.95; color: var(--ink); font-feature-settings: normal; }
@@ -243,7 +280,7 @@ body[data-view="read"][data-layout="columns"] main { max-width: none; }
     --paper: #fff; --panel: #fff; --ink: #000; --muted: #555; --rule: #bbb; --gold: #6b4a0e; --gold-soft: #fff;
     --accent: #2b4c7e; --accent-ink: #fff; --accent-soft: #e6ecf5; color-scheme: light; }
   body { background: #fff; font-size: 11pt; }
-  .no-print, .site-header, .toolbar, .site-footer, .loading { display: none !important; }
+  .no-print, .site-header, .pop, .site-footer, .loading { display: none !important; }
   main { max-width: none; padding: 0; }
   .panel { border: 0; padding: 0; margin: 0; }
   .view { animation: none; }
@@ -270,8 +307,19 @@ body[data-view="read"][data-layout="columns"] main { max-width: none; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 700px) {
-  .toolbar { position: static; padding: 10px 14px; }
-  .site-header { padding: 8px 14px; gap: 8px 18px; }
+  /* two rows: brand and the reading; then the tabs and the three menus. It scrolls away with the page. */
+  .site-header { position: static; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand reading reading" "tabs tabs tools"; padding: 8px 12px; gap: 8px 10px; }
+  .brand { grid-area: brand; }
+  .reading-btn { grid-area: reading; }
+  .tabs { grid-area: tabs; }
+  .hdr-tools { grid-area: tools; }
+  .brand-he { font-size: 26px; }
+  .brand-en { display: none; }
+  .reading-btn { max-width: none; }
+  .tabs a { padding: 7px 9px; }
+  .hdr-tools { gap: 4px; }
+  .tool-btn { min-width: 36px; padding: 0 8px; }
+  .tool-label { display: none; }
   main { padding: 14px 16px 50px; }
   .heb { text-align: right; }
   .combo, .combo-head { grid-template-columns: 1fr 52px 58px; }
