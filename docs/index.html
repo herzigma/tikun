@@ -64,15 +64,15 @@
   </div>
   <div class="tool-group" id="font-group">
     <div class="seg" role="radiogroup" aria-label="Typeface">
-      <button type="button" data-font="chumash" aria-pressed="true" title="Block letters with vowels and trope">Chumash</button>
+      <button type="button" data-font="chumash" aria-pressed="false" title="Block letters with vowels and trope">Chumash</button>
       <button type="button" data-font="scroll" aria-pressed="false" title="Torah-scroll (STaM) letters only">Scroll</button>
       <button type="button" data-font="trope" aria-pressed="false" title="Each word becomes an equal block; only trope shows">Trope</button>
       <button type="button" data-font="tropeL" aria-pressed="false" title="Each letter becomes a block; shows where the trope falls">Trope letters</button>
-      <button type="button" data-font="tikkun" aria-pressed="false" title="The Chumash beside a second typeface">Side by side</button>
+      <button type="button" data-font="tikkun" aria-pressed="true" title="The Chumash beside a second typeface">Side by side</button>
     </div>
-    <label class="pair-pick" hidden>with
+    <label class="pair-pick">with
       <select id="sel-pair">
-        <option value="scroll" title="Line for line with the scroll, as in a tikun">Scroll</option>
+        <option value="scroll" title="Line for line with the scroll, as in a tikun">Scroll · like a tikun</option>
         <option value="scrollrows" title="One row per verse">Scroll · verse by verse</option>
         <option value="trope">Trope</option>
         <option value="tropeL">Trope letters</option>
@@ -80,7 +80,7 @@
     </label>
   </div>
   <div class="tool-group" id="opt-group">
-    <label class="check" title="Show divine names as יקוק, אלקים, א-ל, שד-י … (keeps the trope)"><input type="checkbox" id="opt-safe"> Substitute God's names</label>
+    <label class="check" title="Show divine names as יקוק, אלקים, א-ל, שד-י … (keeps the trope)"><input type="checkbox" id="opt-safe" checked> Substitute God's names</label>
     <label class="check"><input type="checkbox" id="opt-vn" checked> Verse numbers</label>
     <label class="size">Size <input type="range" id="opt-size" min="16" max="56" step="2" value="28"></label>
     <button type="button" class="btn primary" id="btn-print">Print</button>

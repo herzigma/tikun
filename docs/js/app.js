@@ -8,8 +8,9 @@ import { renderFonts, renderAbout } from './pages.js';
 import * as Cal from './calendar.js';
 
 // d: date (YYYY-MM-DD), rd: which of the day's readings, il: Israel schedule,
-// cy: full kriyah or triennial, ty: triennial year (blank = this year)
-const DEFAULTS = { view: 'read', pick: 'parasha', p: 'bereshit', a: '1', b: 'genesis', c: '1', r: '', d: '', rd: '0', il: '0', cy: 'full', ty: '', font: 'chumash', pair: 'scroll', safe: '0', vn: '1', size: '28' };
+// cy: full kriyah or triennial, ty: triennial year (blank = this year).
+// A first visit opens Side by side with Scroll (the tikun layout), with God's names substituted.
+const DEFAULTS = { view: 'read', pick: 'parasha', p: 'bereshit', a: '1', b: 'genesis', c: '1', r: '', d: '', rd: '0', il: '0', cy: 'full', ty: '', font: 'tikkun', pair: 'scroll', safe: '1', vn: '1', size: '28' };
 const KEYS = Object.keys(DEFAULTS).filter(k => k !== 'view');
 const $ = id => document.getElementById(id);
 
