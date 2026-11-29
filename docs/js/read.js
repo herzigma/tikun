@@ -1,6 +1,7 @@
 // "Read & print" view: the selected reading in any typeface, or two side by side.
 import { versesIn, ALIYAH_HE, MAFTIR_HE } from './data.js';
 import { FONTS, pieces, esc } from './text.js';
+import { renderColumns } from './columns.js';
 
 function markerHTML(n) {
   if (n === 'M') return `<span class="aliyah">Maftir <span class="he">${MAFTIR_HE}</span></span>`;
@@ -58,10 +59,11 @@ function tikkunHTML(sel, pairKey, safe) {
   return `<table class="tikkun"><tbody>${rows.join('')}</tbody></table>`;
 }
 
-export function renderRead(sel, state) {
+export async function renderRead(sel, state) {
   document.getElementById('read-title').innerHTML =
     `<span class="he" lang="he">${esc(sel.title.he)}</span><span>${esc(sel.title.en)}</span><span class="ref">${esc(sel.title.sub)}</span>`;
   const body = document.getElementById('read-body');
   body.classList.toggle('no-vn', !state.vn);
+  if (state.font === 'columns') return renderColumns(sel, state, body);
   body.innerHTML = state.font === 'tikkun' ? tikkunHTML(sel, state.pair, state.safe) : flowHTML(sel, state.font, state.safe);
 }

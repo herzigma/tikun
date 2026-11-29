@@ -13,7 +13,7 @@ export const FAMILY_NAME = {
 
 const SOF = '׃', PASEQ = '׀', INVNUN = '׆';
 
-function word(w, mode) {
+export function word(w, mode) {
   if (mode === 'trope') return w.replace(/<\/?(big|small)>/g, '');
   return w.replace(/<big>/g, '<span class="lg">').replace(/<small>/g, '<span class="sm">')
     .replace(/<\/(big|small)>/g, '</span>');
