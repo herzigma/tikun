@@ -7,6 +7,8 @@
 
 Then:  python tools/build_data.py && python tools/build_columns.py &&
        python tools/build_fonts.py && python tools/qa_fonts.py
+       npm ci --prefix tools/calendar && node tools/calendar/build_calendar.mjs
+       (the calendar comes from hebcal's npm packages, not from build/)
 """
 import io
 import os

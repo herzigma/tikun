@@ -75,7 +75,9 @@ export function renderAbout() {
     <h2>What’s here</h2>
     <ul>
       <li><strong>Read &amp; print</strong>: any parasha, aliyah (including maftir and the Monday/Thursday aliyot), or chapter and verse range, in any of the typefaces, or two of them side by side like a tikkun.</li>
-      <li><strong>Scroll columns</strong>: the reading as it sits in a standard Torah scroll, 42 lines to a column with the same line breaks a scribe uses, including the Song of the Sea and Ha’azinu, with the Chumash text line for line beside it. Text outside your reading is greyed out.</li>
+      <li><strong>By date</strong>: choose the day you’re reading on and get that day’s reading: the Shabbat parasha, the Monday/Thursday aliyot, or a holiday, Rosh Chodesh, Chanukah or fast-day reading, including a special maftir from a second scroll. Diaspora or Israel, Sept 2025 to Sept 2045.</li>
+      <li><strong>Triennial cycle</strong>: switch from full kriyah to the Rabbinical Assembly’s triennial aliyot, by date or by parasha and year of the cycle.</li>
+      <li><strong>Side by side · like a tikun</strong>: the reading as it sits in a standard Torah scroll, 42 lines to a column with the same line breaks a scribe uses, including the Song of the Sea and Ha’azinu, with the Chumash text line for line beside it. Text outside your reading is greyed out.</li>
       <li><strong>Practice</strong>: every trope combination that actually occurs in the reading, grouped by family, with Torah-wide counts and every place it occurs. Drills give you whole verses from the reading, or new verses stitched together from transitions that really happen in the Torah.</li>
       <li><strong>Flash cards</strong>: your 29 combination cards, single symbols, or the combinations and real phrases from your reading, for index cards or letter paper.</li>
     </ul>
@@ -84,7 +86,7 @@ export function renderAbout() {
     <h2>Sources and licenses</h2>
     <ul>
       <li>Torah text: <a href="https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94">Miqra according to the Masorah</a> (based on the Aleppo Codex), CC BY-SA, retrieved through the <a href="https://www.sefaria.org">Sefaria</a> API. The derived data files here are CC BY-SA too.</li>
-      <li>Parasha and aliyah divisions: <a href="https://github.com/hebcal/hebcal-leyning">hebcal-leyning</a>, BSD-2-Clause.</li>
+      <li>Parasha and aliyah divisions: <a href="https://github.com/hebcal/hebcal-leyning">hebcal-leyning</a>, BSD-2-Clause. The reading calendar and triennial aliyot are worked out ahead of time with hebcal’s <a href="https://github.com/hebcal/hebcal-leyning">leyning</a> and <a href="https://github.com/hebcal/hebcal-triennial">triennial</a> libraries (BSD-2-Clause) and <a href="https://github.com/hebcal/hebcal-es6">@hebcal/core</a> (GPL-2.0); this site ships only their output.</li>
       <li>Scroll column layout (where each line of the scroll begins and ends): <a href="https://github.com/akivajgordon/tikkun.io">tikkun.io</a> by Akiva Gordon, MIT (<a href="data/columns-LICENSE.txt">license</a>). The words themselves come from the text above.</li>
       <li>Chumash and Trope fonts: derived from <a href="https://software.sil.org/ezra/">Ezra SIL</a> 2.51, SIL Open Font License 1.1 (Hebrew layout by Ralph Hancock and John Hudson, MIT). Their curved trope marks come from <a href="https://github.com/notofonts/hebrew">Noto Serif Hebrew</a> 2.004 (The Noto Project Authors), also SIL Open Font License 1.1.</li>
       <li>Scroll fonts: derived from Stam Ashkenaz CLM by Yoram Gnat, <a href="https://culmus.sourceforge.io/">Culmus project</a>, GPL v2 with the font exception (documents that use the font aren’t covered by the GPL).</li>

@@ -35,7 +35,7 @@ function deckItems(deck, sel, T, TM, safe) {
   return occ.slice(0, 96).map(o => {
     const toks = comboSlice(o.toks, o.s, o.e);
     return {
-      seq: T.combos[o.k].seq, tag: '', note: `${sel.book.name} ${o.c}:${o.v}`,
+      seq: T.combos[o.k].seq, tag: '', note: o.ref,
       trope: phraseText(toks, 'trope'), words: `<div class="c-words ${chumash}">${phraseText(toks, 'qere')}</div>`,
     };
   });

@@ -27,10 +27,21 @@
     <div class="seg" role="radiogroup" aria-label="Choose by">
       <button type="button" data-pick="parasha" aria-pressed="true">Parasha</button>
       <button type="button" data-pick="chapter" aria-pressed="false">Chapter</button>
+      <button type="button" data-pick="date" aria-pressed="false" title="Pick the day you're reading on">Date</button>
     </div>
     <span class="pick-parasha">
       <label class="sr-only" for="sel-parasha">Parasha</label>
       <select id="sel-parasha"></select>
+    </span>
+    <span class="pick-date" hidden>
+      <label class="sr-only" for="sel-date">Date you're reading on</label>
+      <input type="date" id="sel-date">
+      <label class="sr-only" for="sel-reading">Reading</label>
+      <select id="sel-reading" hidden></select>
+    </span>
+    <span class="pick-aliyah">
+      <label class="sr-only" for="sel-tyear">Triennial year</label>
+      <select id="sel-tyear" hidden></select>
       <label class="sr-only" for="sel-aliyah">Aliyah</label>
       <select id="sel-aliyah"></select>
     </span>
@@ -42,6 +53,14 @@
       <label class="sr-only" for="sel-range">Verses</label>
       <input id="sel-range" type="text" placeholder="1-10" title="Optional verse range, e.g. 1-10 or 3:5-4:2" size="9">
     </span>
+    <span class="pick-cycle">
+      <label class="sr-only" for="sel-cycle">Reading cycle</label>
+      <select id="sel-cycle" title="Annual (full kriyah) or the triennial cycle used in many Conservative synagogues">
+        <option value="full">Full kriyah</option>
+        <option value="tri">Triennial</option>
+      </select>
+      <label class="check pick-il" title="Israel's schedule differs from the Diaspora's on some weeks"><input type="checkbox" id="opt-il"> Israel</label>
+    </span>
   </div>
   <div class="tool-group" id="font-group">
     <div class="seg" role="radiogroup" aria-label="Typeface">
@@ -49,12 +68,12 @@
       <button type="button" data-font="scroll" aria-pressed="false" title="Torah-scroll (STaM) letters only">Scroll</button>
       <button type="button" data-font="trope" aria-pressed="false" title="Each word becomes an equal block; only trope shows">Trope</button>
       <button type="button" data-font="tropeL" aria-pressed="false" title="Each letter becomes a block; shows where the trope falls">Trope letters</button>
-      <button type="button" data-font="tikkun" aria-pressed="false" title="Two columns side by side">Side by side</button>
-      <button type="button" data-font="columns" aria-pressed="false" title="The columns of a real Torah scroll, line for line with the Chumash, as in a printed tikun">Scroll columns</button>
+      <button type="button" data-font="tikkun" aria-pressed="false" title="The Chumash beside a second typeface">Side by side</button>
     </div>
     <label class="pair-pick" hidden>with
       <select id="sel-pair">
-        <option value="scroll">Scroll</option>
+        <option value="scroll">Scroll · verse by verse</option>
+        <option value="columns" title="The columns of a real Torah scroll, line for line with the Chumash, as in a printed tikun">Scroll · like a tikun</option>
         <option value="trope">Trope</option>
         <option value="tropeL">Trope letters</option>
       </select>

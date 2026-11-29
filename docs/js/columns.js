@@ -3,7 +3,7 @@
 // tikkun.io, MIT), with the Chumash text line for line beside each column, as
 // in a printed tikun.
 import { getJSON, book } from './data.js';
-import { FONTS, word } from './text.js';
+import { FONTS, word, esc } from './text.js';
 
 const columns = () => getJSON('data/columns.json');
 const splitMaqaf = s => s.split(/(?<=־)/).filter(Boolean);
@@ -111,31 +111,49 @@ function fit(root) {
   for (const [ln, sx] of jobs) ln.style.setProperty('--sx', sx.toFixed(4));
 }
 
-export async function renderColumns(sel, state, body) {
-  const data = await columns();
-  const bi = data.books.indexOf(sel.book.id);
-  const ids = new Set();
-  const [c1, v1, c2, v2] = sel.range;
-  const lo = c1 * 1000 + v1, hi = c2 * 1000 + v2;
-  const own = units(sel.book.id, sel.bookData);
-  const r0 = own.findIndex(u => u.c * 1000 + u.v >= lo);
-  let r1 = own.length - 1;
-  while (r1 > 0 && own[r1].c * 1000 + own[r1].v > hi) r1--;
-  // the columns that hold any of the reading
+/** The columns holding one book's parts of the reading (a reading can draw on two books). */
+async function bookColumnsHTML(data, parts, state) {
+  const { book: bk, bookData } = parts[0];
+  const bi = data.books.indexOf(bk.id);
+  const key = (c, v) => c * 1000 + v;
+  const spans = parts.map(p => [key(p.range[0], p.range[1]), key(p.range[2], p.range[3])]);
+  const own = units(bk.id, bookData);
+  const inPart = u => spans.some(([lo, hi]) => key(u.c, u.v) >= lo && key(u.c, u.v) <= hi);
+  const hits = own.map(inPart);
+  // the columns that hold any of these parts
   const picked = [];
   data.cols.forEach((col, i) => {
-    const hit = col.some(l => l.slice(1).some(h => h.some(f => f.length && f[0] === bi && f[1] <= r1 && f[2] >= r0)));
+    const hit = col.some(l => l.slice(1).some(h => h.some(f => {
+      if (!f.length || f[0] !== bi) return false;
+      for (let k = f[1]; k <= f[2]; k++) if (hits[k]) return true;
+      return false;
+    })));
     if (hit) picked.push(i);
   });
+  const ids = new Set();
   for (const i of picked) for (const l of data.cols[i]) for (const h of l.slice(1)) for (const f of h) if (f.length) ids.add(f[0]);
   const ctx = {
-    bi, safe: state.safe, markers: sel.markers, units: {},
-    inRange: (b, u) => b === bi && u.c * 1000 + u.v >= lo && u.c * 1000 + u.v <= hi,
+    bi, safe: state.safe, markers: parts.flatMap(p => p.markers), units: {},
+    inRange: (b, u) => b === bi && inPart(u),
   };
   await Promise.all([...ids].map(async b => {
     const id = data.books[b];
-    ctx.units[b] = units(id, id === sel.book.id ? sel.bookData : await book(id));
+    ctx.units[b] = units(id, id === bk.id ? bookData : await book(id));
   }));
-  body.innerHTML = `<div class="tk">${picked.map(i => spreadHTML(i + 1, data.cols[i], ctx)).join('')}</div>`;
+  // another book's part (a maftir from a second scroll) gets a heading; same-book gaps show in place
+  const head = parts[0].label ? `<h2 class="part-head">${esc(parts[0].label)}</h2>` : '';
+  return head + picked.map(i => spreadHTML(i + 1, data.cols[i], ctx)).join('');
+}
+
+export async function renderColumns(sel, state, body) {
+  const data = await columns();
+  const byBook = new Map();
+  for (const p of sel.parts) {
+    if (!byBook.has(p.book.id)) byBook.set(p.book.id, []);
+    byBook.get(p.book.id).push(p);
+  }
+  const html = [];
+  for (const parts of byBook.values()) html.push(await bookColumnsHTML(data, parts, state));
+  body.innerHTML = `<div class="tk">${html.join('')}</div>`;
   fit(body.firstElementChild);
 }
