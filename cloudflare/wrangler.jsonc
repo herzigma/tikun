@@ -1,0 +1,13 @@
+// Cloudflare Worker for tikun.fyi (see worker.js). Deploy from this folder: npx wrangler deploy
+// The custom domains make Cloudflare create the DNS records and HTTPS certificates itself.
+{
+  "name": "tikun-fyi",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "tikun.fyi", "custom_domain": true },
+    { "pattern": "www.tikun.fyi", "custom_domain": true }
+  ]
+}

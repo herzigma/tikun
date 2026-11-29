@@ -7,6 +7,8 @@
 <meta name="description" content="Read any parasha or aliyah in Chumash, Torah-scroll, or trope-only typefaces; practice real trope combinations; print sheets and flash cards.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='26' height='14' rx='5' fill='none' stroke='%232b4c7e' stroke-width='3'/%3E%3Cpath d='M14 27l4-2' stroke='%232b4c7e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/TikunChumash.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* the site lives at tikun.fyi: send old github.io links there, keeping the #/read?... part */
+if (location.hostname === 'herzigma.github.io') location.replace('https://tikun.fyi/' + location.search + location.hash);</script>
 <script>/* apply a saved Light/Dark choice before the page draws */
 try { const t = localStorage.getItem('tikun-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="stylesheet" href="css/site.css">

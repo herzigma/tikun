@@ -17,7 +17,9 @@ All of it is done inside the fonts with OpenType rules, so it works in browsers,
 
 ## The website
 
-`docs/` is a static site, published with GitHub Pages:
+`docs/` is a static site at **[tikun.fyi](https://tikun.fyi)**. GitHub Pages publishes it from `docs/` on `main`, and a small Cloudflare Worker (`cloudflare/`) serves that on tikun.fyi (Cloudflare manages the domain's DNS and HTTPS certificate). The old herzigma.github.io/tikun address forwards there. Redeploy the Worker only if `cloudflare/` changes: `cd cloudflare && npx wrangler deploy`.
+
+What it does:
 
 - **Layout**: a button at the top chooses the reading (by parasha and aliyah, by date, or by chapter), and the Read, Practice and Flash cards tabs all work on it; one Print button prints whichever is showing. "Aa" holds the typeface, layout and size; Settings (the gear) holds what you set once: full kriyah or triennial, the Diaspora or Israel calendar, God's names, and colors.
 - **Read**: any parasha, aliyah (with maftir and the weekday aliyot), or chapter/verse range, in any typeface or two side by side, ready to print. Scroll views can be zoomed up to the full window width and print across the full page width; Chumash and Trope text keeps a readable width. God's names are substituted unless you turn it off in Settings; that choice is remembered in your browser rather than carried in links.

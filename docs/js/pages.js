@@ -8,7 +8,7 @@ const FONT_INFO = [
     desc: 'Block letters with vowels and te’amim, the way the text looks in a printed Chumash.' },
   { file: 'TikunChumashSafe', fam: 'Tikun Chumash Safe', cls: 'f-chumash-safe', title: 'Chumash, God’s names substituted',
     lic: 'SIL Open Font License · from Ezra SIL, trope from Noto Serif Hebrew',
-    desc: 'The same, but the font itself draws יהוה as יקוק, אלהים as אלקים, אֵל as א-ל, שַׁדַּי as שד-י, אֲדֹנָי as אד-ני, יָהּ as י-ה, and אֶהְיֶה (Ex 3:14) as א-היה. The vowels and trope stay on the letters, so it still works for leyning practice. It reads the context, so הָאֵל meaning “these” and לְאֵל יָדִי (“in my power”) are left alone.' },
+    desc: 'The same, but the font itself draws יהוה as יקוק, אלהים as אלקים, אֵל as א-ל, שַׁדַּי as שד-י, אֲדֹנָי as אד-ני, יָהּ as י-ה, and אֶהְיֶה (Ex 3:14) as א-היה. The vowels and trope stay on the letters, so it still works for leyning practice. It reads the context, so words that only look like a divine name are left alone: the rare הָאֵל that means “these” (short for הָאֵלֶּה, as in Gen 19:8) and לְאֵל יָדִי (“in my power”, Gen 31:29).' },
   { file: 'TikunScroll', fam: 'Tikun Scroll', cls: 'f-scroll', title: 'Scroll',
     lic: 'GPL v2 + font exception · from Stam Ashkenaz CLM',
     desc: 'Torah-scroll (STaM) letters with tagin. Vowels, te’amim, and sof pasuk disappear. A maqaf becomes an ordinary word space, and the space before a paseq is swallowed, so word spacing matches a scroll. The inverted nuns of Numbers 10 appear as they do in a sefer Torah.' },
@@ -22,6 +22,12 @@ const FONT_INFO = [
     lic: 'SIL Open Font License · from Ezra SIL, trope from Noto Serif Hebrew',
     desc: 'Every letter becomes an equal-width block, so you can see how long each word is and which syllable carries the trope, still without the letters.' },
 ];
+
+/**
+ * Set each Hebrew word or phrase in English text apart, so "יהוה as יקוק, אלהים as אלקים"
+ * keeps its order on screen (otherwise the browser runs "יקוק, אלהים" together right to left).
+ */
+const isolateHebrew = s => s.replace(/[\u0590-\u05FF](?:[\u0590-\u05FF\s-]*[\u0590-\u05FF])?/g, m => `<bdi lang="he">${m}</bdi>`);
 
 export async function renderFonts() {
   const el = document.getElementById('view-fonts');
@@ -44,7 +50,7 @@ export async function renderFonts() {
       <header><h3>${f.title} <small style="font-weight:400;color:var(--muted)">“${f.fam}”</small></h3>
         <a class="btn" href="fonts/${f.file}.ttf" download>Download .ttf</a></header>
       <div class="sample heb ${f.cls}" data-sample>${sample}</div>
-      <p>${f.desc}</p>
+      <p>${isolateHebrew(f.desc)}</p>
       <p class="lic">${f.lic}</p>
     </article>`).join('')}
   <div class="prose">
