@@ -64,6 +64,30 @@ function set(patch, rerender = true) {
 }
 
 // ---------------------------------------------------------------------------
+// color theme: Auto (follow the device) -> Light -> Dark, remembered per browser.
+// index.html applies a saved choice before the page draws.
+
+const THEMES = ['auto', 'light', 'dark'];
+const THEME_ICON = {
+  auto: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+  light: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path d="M8 .8v2M8 13.2v2M.8 8h2M13.2 8h2M2.9 2.9l1.4 1.4M11.7 11.7l1.4 1.4M2.9 13.1l1.4-1.4M11.7 4.3l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  dark: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 10.4A6 6 0 0 1 5.6 2.4a6 6 0 1 0 8 8z" fill="currentColor"/></svg>',
+};
+function savedTheme() {
+  try { const t = localStorage.getItem('tikun-theme'); return THEMES.includes(t) ? t : 'auto'; } catch { return 'auto'; }
+}
+function applyTheme(t) {
+  if (t === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+  try { if (t === 'auto') localStorage.removeItem('tikun-theme'); else localStorage.setItem('tikun-theme', t); } catch { /* private mode */ }
+  const btn = $('theme-btn');
+  const name = { auto: 'Auto', light: 'Light', dark: 'Dark' }[t];
+  btn.innerHTML = `${THEME_ICON[t]}<span>${name}</span>`;
+  btn.title = t === 'auto' ? 'Colors follow your device. Click for Light.' : `${name} colors. Click for ${t === 'light' ? 'Dark' : 'Auto'}.`;
+  btn.setAttribute('aria-label', `Color theme: ${name}`);
+}
+
+// ---------------------------------------------------------------------------
 // controls
 
 async function buildSelectors() {
@@ -173,6 +197,8 @@ function syncControls() {
 }
 
 function wire() {
+  applyTheme(savedTheme());
+  $('theme-btn').addEventListener('click', () => applyTheme(THEMES[(THEMES.indexOf(savedTheme()) + 1) % THEMES.length]));
   window.addEventListener('hashchange', () => {
     const prev = state.view;
     state = parseHash(); writeHash(); syncControls(); syncAliyot(); syncChapters(); render();

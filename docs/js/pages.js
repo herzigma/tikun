@@ -91,7 +91,7 @@ export function renderAbout() {
       <li>Scroll column layout (where each line of the scroll begins and ends): <a href="https://github.com/akivajgordon/tikkun.io">tikkun.io</a> by Akiva Gordon, MIT (<a href="data/columns-LICENSE.txt">license</a>). The words themselves come from the text above.</li>
       <li>Chumash and Trope fonts: derived from <a href="https://software.sil.org/ezra/">Ezra SIL</a> 2.51, SIL Open Font License 1.1 (Hebrew layout by Ralph Hancock and John Hudson, MIT). Their curved trope marks come from <a href="https://github.com/notofonts/hebrew">Noto Serif Hebrew</a> 2.004 (The Noto Project Authors), also SIL Open Font License 1.1.</li>
       <li>Scroll fonts: derived from Stam Ashkenaz CLM by Yoram Gnat, <a href="https://culmus.sourceforge.io/">Culmus project</a>, GPL v2 with the font exception (documents that use the font aren’t covered by the GPL).</li>
-      <li>Site code and build scripts: MIT.</li>
+      <li>Site code and build scripts: MIT. Source, issues and the build tools are on <a href="https://github.com/herzigma/tikun">GitHub</a>.</li>
     </ul>
     <p>Always check your reading against a proper tikkun or a sefer Torah. Different communities divide some aliyot a little differently.</p>
   </div>`;
