@@ -71,13 +71,40 @@ function lineHTML(line, ctx, mode) {
   return `<div class="ln${line[0] ? ' open' : ''}${halves.length > 1 ? ' two' : ''}">${halves.join('')}</div>`;
 }
 
-/** One scroll column (or the part of it that holds the reading): Chumash right, scroll left. */
+/** Scroll on its own: a margin beside each line with the verses (and aliyot) that begin on it. */
+function marginHTML(line, ctx) {
+  let label = '', mark = '';
+  for (const h of line.slice(1)) for (const f of h) {
+    if (!f.length) continue;
+    const us = ctx.units[f[0]];
+    for (let k = f[1]; k <= f[2]; k++) {
+      if (!startsVerse(us, k)) continue;
+      const u = us[k];
+      if (!label) {
+        const ch = u.v === 1 || !ctx.shown;
+        label = `<span class="vn${ch ? ' ch' : ''}">${ch ? `${u.c}:${u.v}` : u.v}</span>`;
+        ctx.shown = true;
+      }
+      const m = !mark && f[0] === ctx.bi && ctx.markers.find(x => x.c === u.c && x.v === u.v);
+      if (m) mark = `<span class="tk-al" title="${m.n === 'M' ? 'Maftir' : `Aliyah ${m.n}`}">${m.n}</span>`;
+    }
+  }
+  return `<div class="ln">${mark}${label}</div>`;
+}
+
+/**
+ * One scroll column (or the part of it that holds the reading): Chumash right and
+ * scroll left, or (solo) the scroll alone with a verse-number margin.
+ */
 function spreadHTML(n, lines, ctx, whole) {
   const pane = (key, mode) =>
     `<div class="tk-pane tk-${key} ${FONTS[key].cls(ctx.safe)}">${lines.map(l => lineHTML(l, ctx, mode)).join('')}</div>`;
+  const row = ctx.solo
+    ? `<div class="tk-margin" aria-hidden="true">${lines.map(l => marginHTML(l, ctx)).join('')}</div>${pane('scroll', 'scroll')}`
+    : pane('chumash', 'qere') + pane('scroll', 'scroll');
   return `<section class="tk-spread${whole ? ' whole' : ''}" aria-label="Scroll column ${n}">
     <div class="tk-head"><span>Column ${n}</span></div>
-    <div class="tk-row">${pane('chumash', 'qere')}${pane('scroll', 'scroll')}</div></section>`;
+    <div class="tk-row">${row}</div></section>`;
 }
 
 /**
@@ -108,7 +135,7 @@ function fit(root) {
 }
 
 /** The columns holding one book's parts of the reading (a reading can draw on two books). */
-async function bookColumnsHTML(data, parts, state) {
+async function bookColumnsHTML(data, parts, state, solo) {
   const { book: bk, bookData } = parts[0];
   const bi = data.books.indexOf(bk.id);
   const key = (c, v) => c * 1000 + v;
@@ -129,7 +156,7 @@ async function bookColumnsHTML(data, parts, state) {
   const ids = new Set();
   for (const i of picked) for (const l of data.cols[i]) for (const h of l.slice(1)) for (const f of h) if (f.length) ids.add(f[0]);
   const ctx = {
-    bi, safe: state.safe, markers: parts.flatMap(p => p.markers), units: {}, shown: false,
+    bi, safe: state.safe, solo, markers: parts.flatMap(p => p.markers), units: {}, shown: false,
     inRange: (b, u) => b === bi && inPart(u),
   };
   await Promise.all([...ids].map(async b => {
@@ -152,7 +179,8 @@ async function bookColumnsHTML(data, parts, state) {
   }).join('');
 }
 
-export async function renderColumns(sel, state, body) {
+/** Lay the reading out in scroll lines; solo = the scroll alone (no Chumash beside it). */
+export async function renderColumns(sel, state, body, solo = false) {
   const data = await columns();
   const byBook = new Map();
   for (const p of sel.parts) {
@@ -160,7 +188,7 @@ export async function renderColumns(sel, state, body) {
     byBook.get(p.book.id).push(p);
   }
   const html = [];
-  for (const parts of byBook.values()) html.push(await bookColumnsHTML(data, parts, state));
-  body.innerHTML = `<div class="tk">${html.join('')}</div>`;
+  for (const parts of byBook.values()) html.push(await bookColumnsHTML(data, parts, state, solo));
+  body.innerHTML = `<div class="tk${solo ? ' solo' : ''}">${html.join('')}</div>`;
   fit(body.firstElementChild);
 }

@@ -78,9 +78,11 @@ export async function renderRead(sel, state) {
   body.classList.toggle('no-vn', !state.vn);
   const note = sel.parts.length && sel.note ? `<p class="hint">${esc(sel.note)}</p>` : '';
   if (!sel.parts.length) { body.innerHTML = emptyHTML(sel); return; }
-  // Side by side with Scroll is laid out like a tikun: line for line with the scroll
-  if (state.font === 'tikkun' && state.pair === 'scroll') {
-    await renderColumns(sel, state, body);
+  // Scroll text always keeps the scroll's own line breaks: on its own, or (Side by side)
+  // with the Chumash line for line beside it, as in a tikun
+  const solo = state.font === 'scroll';
+  if (solo || (state.font === 'tikkun' && state.pair === 'scroll')) {
+    await renderColumns(sel, state, body, solo);
     body.insertAdjacentHTML('afterbegin', note);
     return;
   }

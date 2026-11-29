@@ -120,8 +120,13 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 20px 60px; outline: none;
    --ws / --wc: column widths in each pane's em (about the 90th-percentile natural line);
    columns.js sets each line's --sx to stretch or narrow its letters to the width. */
 body[data-view="read"][data-layout="columns"] main { max-width: 1360px; }
-.tk { container-type: inline-size; direction: rtl; --k: .9; --pitch: 1.8; --ws: 19; --wc: 22; }
-.tk-spread { width: max-content; margin: 0 auto .6em; font-size: min(var(--text-size), calc((100cqw - 8px) / (var(--ws) + var(--k) * var(--wc) + 1.8))); }
+.tk { container-type: inline-size; direction: rtl; --k: .9; --pitch: 1.8; --ws: 19; --wc: 22;
+  /* ems needed across the page: side by side, and stacked on a phone */
+  --wide: calc(var(--ws) + var(--k) * var(--wc) + 1.8); --narrow: max(var(--ws), var(--k) * var(--wc)); }
+/* the Scroll typeface on its own: the scroll's lines with a verse-number margin */
+.tk.solo { --wide: calc(var(--ws) + 4); --narrow: var(--wide); }
+/* the text shrinks to fit rather than wrap, so the scroll's line breaks hold at any size */
+.tk-spread { width: max-content; margin: 0 auto .6em; font-size: min(var(--text-size), calc((100cqw - 8px) / var(--wide))); }
 .tk-head { display: flex; align-items: center; gap: .8em; font: 500 11px/1 var(--ui); color: var(--muted); direction: ltr; margin: .3em 0 .5em; letter-spacing: .03em; }
 .tk-head::before, .tk-head::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
 .tk-row { display: flex; column-gap: 1.8em; row-gap: 1.2em; align-items: flex-start; }
@@ -139,10 +144,13 @@ body[data-view="read"][data-layout="columns"] main { max-width: 1360px; }
 .tk .w.out { opacity: .3; }
 .tk .vn { padding: 0 0 0 .2em; }
 .tk.measure .ln, .tk.measure .hf, .tk.measure .fr { width: max-content; flex: none; justify-content: flex-start; transform: none; }
+.tk-margin { display: flex; flex-direction: column; width: 2em; }
+.tk-margin .ln { justify-content: flex-start; align-items: center; gap: .25em; width: auto; transform: none; }
+.tk-margin .vn { padding: 0; vertical-align: 0; }
 .tk-al { font: 650 .38em/1 var(--ui); background: var(--gold-soft); color: var(--gold); border-radius: 999px; padding: .3em .55em; margin-inline-end: .25em; vertical-align: .55em; }
 @container (max-width: 640px) {
-  .tk-spread { font-size: min(var(--text-size), calc((100cqw - 4px) / max(var(--ws), var(--k) * var(--wc)))); }
-  .tk-row { flex-direction: column; }
+  .tk-spread { font-size: min(var(--text-size), calc((100cqw - 4px) / var(--narrow))); }
+  .tk:not(.solo) .tk-row { flex-direction: column; }
 }
 
 /* ---------- practice ---------- */
@@ -228,7 +236,7 @@ body[data-view="read"][data-layout="columns"] main { max-width: 1360px; }
   .tikkun tr { break-inside: avoid; }
   .part-head { break-after: avoid; }
   .tk-spread { break-inside: avoid; margin: 0 auto;
-    font-size: min(calc((100cqw - 4px) / (var(--ws) + var(--k) * var(--wc) + 1.8)), calc(8.6in / (42 * var(--pitch) + 2))); }
+    font-size: min(calc((100cqw - 4px) / var(--wide)), calc(8.6in / (42 * var(--pitch) + 2))); }
   .tk .w.out { opacity: .38; }
   .drill-line { break-inside: avoid; cursor: default; }
   .drill-line .ans { display: none !important; }
