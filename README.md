@@ -19,7 +19,7 @@ All of it is done inside the fonts with OpenType rules, so it works in browsers,
 
 `docs/` is a static site, published with GitHub Pages:
 
-- **Read & print**: any parasha, aliyah (with maftir and the weekday aliyot), or chapter/verse range, in any typeface or two side by side, ready to print.
+- **Read & print**: any parasha, aliyah (with maftir and the weekday aliyot), or chapter/verse range, in any typeface or two side by side, ready to print. The text can be zoomed up to the full window width, and scroll views print across the full page width. God's names are substituted unless you untick it; that choice is remembered in your browser rather than carried in links.
 - **By date**: pick the day you're reading on and see that day's reading: the Shabbat parasha, the Monday/Thursday aliyot, or the holiday, Rosh Chodesh, Chanukah or fast-day reading, including a special maftir from a second scroll. It covers the Diaspora and Israel schedules from Rosh Hashana 5786 (Sept 2025) to Sept 2045.
 - **Triennial cycle**: the Rabbinical Assembly's triennial aliyot, by date or by parasha and cycle year, as well as full kriyah.
 - **Scroll lines**: wherever scroll letters appear, each line breaks exactly where it does in a standard Torah scroll, at any text size (the text shrinks to fit rather than wrap), so you practice the line breaks you'll see. The Scroll typeface on its own shows those lines with verse numbers in the margin.

@@ -14,11 +14,19 @@ const DEFAULTS = { view: 'read', pick: 'parasha', p: 'bereshit', a: '1', b: 'gen
 const KEYS = Object.keys(DEFAULTS).filter(k => k !== 'view');
 const $ = id => document.getElementById(id);
 
+// Settings v2: God's names are substituted by default. Older saved settings drop their
+// "safe" choice once, so everyone starts with it on; after that the checkbox is remembered.
+const SETTINGS_VERSION = 2;
 function loadSaved() {
-  try { return JSON.parse(localStorage.getItem('tikun') || '{}'); } catch { return {}; }
+  try {
+    const saved = JSON.parse(localStorage.getItem('tikun') || '{}');
+    if ((saved.v || 1) < SETTINGS_VERSION) delete saved.safe;
+    delete saved.v;
+    return saved;
+  } catch { return {}; }
 }
 function save(state) {
-  try { localStorage.setItem('tikun', JSON.stringify(state)); } catch { /* private mode */ }
+  try { localStorage.setItem('tikun', JSON.stringify({ ...state, v: SETTINGS_VERSION })); } catch { /* private mode */ }
 }
 
 function parseHash() {
@@ -26,7 +34,8 @@ function parseHash() {
   const q = new URLSearchParams(query || '');
   const st = { ...DEFAULTS, ...loadSaved() };
   st.view = ['read', 'practice', 'cards', 'fonts', 'about'].includes(path) ? path : 'read';
-  for (const k of KEYS) if (q.has(k)) st[k] = q.get(k);
+  // substituting God's names is a personal preference, not part of a link (old links carried safe=0)
+  for (const k of KEYS) if (k !== 'safe' && q.has(k)) st[k] = q.get(k);
   // a chapter link without a verse range means the whole chapter, not a saved range
   if (q.has('c') && !q.has('r')) st.r = '';
   // the tikun layout used to be its own button, then a "columns" pairing; it is now Side by side + Scroll
@@ -41,7 +50,7 @@ const S = () => ({ ...state, safe: state.safe === '1', vn: state.vn === '1', siz
 function writeHash(replace = true) {
   const q = new URLSearchParams();
   const relevant = { parasha: ['pick', 'p', 'a', 'cy', 'ty'], chapter: ['pick', 'b', 'c', 'r'], date: ['pick', 'd', 'rd', 'a', 'cy', 'il'] }[state.pick];
-  for (const k of [...relevant, 'font', 'pair', 'safe', 'vn', 'size']) if (state[k] !== '' && state[k] != null) q.set(k, state[k]);
+  for (const k of [...relevant, 'font', 'pair', 'vn', 'size']) if (state[k] !== '' && state[k] != null) q.set(k, state[k]);
   const h = `#/${state.view}?${q}`;
   if (location.hash !== h) (replace ? history.replaceState : history.pushState).call(history, null, '', h);
   save(Object.fromEntries(KEYS.map(k => [k, state[k]])));

@@ -119,7 +119,8 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 20px 60px; outline: none;
    scroll's own lines (only the lines that hold the reading).
    --ws / --wc: column widths in each pane's em (about the 90th-percentile natural line);
    columns.js sets each line's --sx to stretch or narrow its letters to the width. */
-body[data-view="read"][data-layout="columns"] main { max-width: 1360px; }
+/* the reading uses the whole window, so the text can be zoomed up to its full width */
+body[data-view="read"] main { max-width: none; }
 .tk { container-type: inline-size; direction: rtl; --k: .9; --pitch: 1.8; --ws: 19; --wc: 22;
   /* ems needed across the page: side by side, and stacked on a phone */
   --wide: calc(var(--ws) + var(--k) * var(--wc) + 1.8); --narrow: max(var(--ws), var(--k) * var(--wc)); }
@@ -235,8 +236,10 @@ body[data-view="read"][data-layout="columns"] main { max-width: 1360px; }
   .heb p { orphans: 2; widows: 2; }
   .tikkun tr { break-inside: avoid; }
   .part-head { break-after: avoid; }
-  .tk-spread { break-inside: avoid; margin: 0 auto;
-    font-size: min(calc((100cqw - 4px) / var(--wide)), calc(8.6in / (42 * var(--pitch) + 2))); }
+  /* scroll views fill the page width; a long column runs on to the next page between lines */
+  .tk-spread { margin: 0 auto; font-size: calc((100cqw - 4px) / var(--wide)); }
+  .tk .ln { break-inside: avoid; }
+  .tk-head, .part-head { break-after: avoid; }
   .tk .w.out { opacity: .38; }
   .drill-line { break-inside: avoid; cursor: default; }
   .drill-line .ans { display: none !important; }
