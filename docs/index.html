@@ -35,7 +35,7 @@
     </span>
     <span class="pick-date" hidden>
       <label class="sr-only" for="sel-date">Date you're reading on</label>
-      <input type="date" id="sel-date">
+      <input type="date" id="sel-date" autocomplete="off">
       <label class="sr-only" for="sel-reading">Reading</label>
       <select id="sel-reading" hidden></select>
     </span>
@@ -51,7 +51,7 @@
       <label class="sr-only" for="sel-chapter">Chapter</label>
       <select id="sel-chapter"></select>
       <label class="sr-only" for="sel-range">Verses</label>
-      <input id="sel-range" type="text" placeholder="1-10" title="Optional verse range, e.g. 1-10 or 3:5-4:2" size="9">
+      <input id="sel-range" type="text" autocomplete="off" placeholder="1-10" title="Optional verse range, e.g. 1-10 or 3:5-4:2" size="9">
     </span>
     <span class="pick-cycle">
       <label class="sr-only" for="sel-cycle">Reading cycle</label>
@@ -72,8 +72,8 @@
     </div>
     <label class="pair-pick" hidden>with
       <select id="sel-pair">
-        <option value="scroll">Scroll · verse by verse</option>
-        <option value="columns" title="The columns of a real Torah scroll, line for line with the Chumash, as in a printed tikun">Scroll · like a tikun</option>
+        <option value="scroll" title="Line for line with the scroll, as in a tikun">Scroll</option>
+        <option value="scrollrows" title="One row per verse">Scroll · verse by verse</option>
         <option value="trope">Trope</option>
         <option value="tropeL">Trope letters</option>
       </select>

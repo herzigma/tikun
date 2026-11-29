@@ -28,8 +28,9 @@ function parseHash() {
   for (const k of KEYS) if (q.has(k)) st[k] = q.get(k);
   // a chapter link without a verse range means the whole chapter, not a saved range
   if (q.has('c') && !q.has('r')) st.r = '';
-  // the scroll-columns view used to be its own button
-  if (st.font === 'columns') { st.font = 'tikkun'; st.pair = 'columns'; }
+  // the tikun layout used to be its own button, then a "columns" pairing; it is now Side by side + Scroll
+  if (st.font === 'columns') { st.font = 'tikkun'; st.pair = 'scroll'; }
+  if (st.pair === 'columns') st.pair = 'scroll';
   return st;
 }
 
@@ -136,7 +137,7 @@ async function syncChapters() {
 
 function syncControls() {
   document.body.dataset.view = state.view;
-  document.body.dataset.layout = state.font === 'tikkun' && state.pair === 'columns' ? 'columns' : '';
+  document.body.dataset.layout = state.font === 'tikkun' && state.pair === 'scroll' ? 'columns' : '';
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.view === state.view));
   document.querySelectorAll('.tabs a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   document.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === state.pick)));
@@ -221,7 +222,7 @@ async function render() {
       const st = S();
       // wait for the fonts this view uses so trope views never flash raw letters
       const cls = { chumash: st.safe ? 'f-chumash-safe' : 'f-chumash', scroll: st.safe ? 'f-scroll-safe' : 'f-scroll', trope: 'f-trope', tropeL: 'f-tropeL' };
-      cls.columns = cls.scroll;
+      cls.scrollrows = cls.scroll;
       const fams = state.view !== 'read' ? ['f-chumash', 'f-chumash-safe', 'f-trope', 'f-tropeL']
         : [state.font === 'tikkun' ? cls.chumash : null, cls[state.font === 'tikkun' ? state.pair : state.font]];
       await Promise.all(fams.filter(Boolean).map(c => document.fonts.load(`20px "${FAMILY_NAME[c]}"`, 'א֑')));

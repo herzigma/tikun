@@ -78,12 +78,14 @@ export async function renderRead(sel, state) {
   body.classList.toggle('no-vn', !state.vn);
   const note = sel.parts.length && sel.note ? `<p class="hint">${esc(sel.note)}</p>` : '';
   if (!sel.parts.length) { body.innerHTML = emptyHTML(sel); return; }
-  if (state.font === 'tikkun' && state.pair === 'columns') {
+  // Side by side with Scroll is laid out like a tikun: line for line with the scroll
+  if (state.font === 'tikkun' && state.pair === 'scroll') {
     await renderColumns(sel, state, body);
     body.insertAdjacentHTML('afterbegin', note);
     return;
   }
+  const pair = state.pair === 'scrollrows' ? 'scroll' : state.pair;
   body.innerHTML = note + (state.font === 'tikkun'
-    ? `<table class="tikkun"><tbody>${sel.parts.map(p => tikkunHTML(p, state.pair, state.safe)).join('')}</tbody></table>`
+    ? `<table class="tikkun"><tbody>${sel.parts.map(p => tikkunHTML(p, pair, state.safe)).join('')}</tbody></table>`
     : sel.parts.map(p => flowHTML(p, state.font, state.safe)).join(''));
 }
