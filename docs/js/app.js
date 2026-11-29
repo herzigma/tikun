@@ -8,8 +8,9 @@ import { renderFonts, renderAbout } from './pages.js';
 import * as Cal from './calendar.js';
 
 // d: date (YYYY-MM-DD), rd: which of the day's readings, il: Israel schedule,
-// cy: full kriyah or triennial, ty: triennial year (blank = this year)
-const DEFAULTS = { view: 'read', pick: 'parasha', p: 'bereshit', a: '1', b: 'genesis', c: '1', r: '', d: '', rd: '0', il: '0', cy: 'full', ty: '', font: 'chumash', pair: 'scroll', safe: '0', vn: '1', size: '28' };
+// cy: full kriyah or triennial, ty: triennial year (blank = this year).
+// A first visit opens Side by side with Scroll (the tikun layout), with God's names substituted.
+const DEFAULTS = { view: 'read', pick: 'parasha', p: 'bereshit', a: '1', b: 'genesis', c: '1', r: '', d: '', rd: '0', il: '0', cy: 'full', ty: '', font: 'tikkun', pair: 'scroll', safe: '1', vn: '1', size: '28' };
 const KEYS = Object.keys(DEFAULTS).filter(k => k !== 'view');
 const $ = id => document.getElementById(id);
 
@@ -28,8 +29,9 @@ function parseHash() {
   for (const k of KEYS) if (q.has(k)) st[k] = q.get(k);
   // a chapter link without a verse range means the whole chapter, not a saved range
   if (q.has('c') && !q.has('r')) st.r = '';
-  // the scroll-columns view used to be its own button
-  if (st.font === 'columns') { st.font = 'tikkun'; st.pair = 'columns'; }
+  // the tikun layout used to be its own button, then a "columns" pairing; it is now Side by side + Scroll
+  if (st.font === 'columns') { st.font = 'tikkun'; st.pair = 'scroll'; }
+  if (st.pair === 'columns') st.pair = 'scroll';
   return st;
 }
 
@@ -136,7 +138,7 @@ async function syncChapters() {
 
 function syncControls() {
   document.body.dataset.view = state.view;
-  document.body.dataset.layout = state.font === 'tikkun' && state.pair === 'columns' ? 'columns' : '';
+  document.body.dataset.layout = state.font === 'tikkun' && state.pair === 'scroll' ? 'columns' : '';
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.view === state.view));
   document.querySelectorAll('.tabs a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   document.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === state.pick)));
@@ -221,7 +223,7 @@ async function render() {
       const st = S();
       // wait for the fonts this view uses so trope views never flash raw letters
       const cls = { chumash: st.safe ? 'f-chumash-safe' : 'f-chumash', scroll: st.safe ? 'f-scroll-safe' : 'f-scroll', trope: 'f-trope', tropeL: 'f-tropeL' };
-      cls.columns = cls.scroll;
+      cls.scrollrows = cls.scroll;
       const fams = state.view !== 'read' ? ['f-chumash', 'f-chumash-safe', 'f-trope', 'f-tropeL']
         : [state.font === 'tikkun' ? cls.chumash : null, cls[state.font === 'tikkun' ? state.pair : state.font]];
       await Promise.all(fams.filter(Boolean).map(c => document.fonts.load(`20px "${FAMILY_NAME[c]}"`, 'א֑')));

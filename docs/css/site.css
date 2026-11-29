@@ -115,19 +115,19 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 20px 60px; outline: none;
 .tikkun tr.brk td { border-bottom: 2px solid var(--muted); }
 .tikkun .aliyah-row td { border: 0; padding-top: .6em; }
 
-/* scroll columns: a printed tikun's spread -- margin, Chumash line for line, scroll column.
+/* Side by side with Scroll, laid out like a tikun: the Chumash line for line beside the
+   scroll's own lines (only the lines that hold the reading).
    --ws / --wc: column widths in each pane's em (about the 90th-percentile natural line);
    columns.js sets each line's --sx to stretch or narrow its letters to the width. */
 body[data-view="read"][data-layout="columns"] main { max-width: 1360px; }
-.tk { container-type: inline-size; direction: rtl; --k: .8; --pitch: 1.5; --ws: 19; --wc: 22; }
-.tk-spread { width: max-content; margin: 0 auto 2.4em; font-size: min(var(--text-size), calc((100cqw - 8px) / (var(--ws) + var(--k) * var(--wc) + 4.4))); }
-.tk-head { font: 600 12px/1 var(--ui); color: var(--muted); direction: ltr; text-align: center; margin-bottom: .7em; letter-spacing: .03em; }
-.tk-head span { font-weight: 400; }
-.tk-row { display: flex; column-gap: 1.2em; row-gap: 1.2em; align-items: flex-start; }
-.tk-pane, .tk-margin { display: flex; flex-direction: column; justify-content: space-between; }
-.tk-margin { width: 2em; height: calc(42 * var(--pitch) * 1em); }
-.tk-scroll { width: calc(var(--ws) * 1em); height: calc(42 * var(--pitch) * 1em); }
-.tk-chumash { font-size: calc(var(--k) * 1em); width: calc(var(--wc) * 1em); height: calc(42 * var(--pitch) * 1em / var(--k)); }
+.tk { container-type: inline-size; direction: rtl; --k: .9; --pitch: 1.8; --ws: 19; --wc: 22; }
+.tk-spread { width: max-content; margin: 0 auto .6em; font-size: min(var(--text-size), calc((100cqw - 8px) / (var(--ws) + var(--k) * var(--wc) + 1.8))); }
+.tk-head { display: flex; align-items: center; gap: .8em; font: 500 11px/1 var(--ui); color: var(--muted); direction: ltr; margin: .3em 0 .5em; letter-spacing: .03em; }
+.tk-head::before, .tk-head::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+.tk-row { display: flex; column-gap: 1.8em; row-gap: 1.2em; align-items: flex-start; }
+.tk-pane { display: flex; flex-direction: column; }
+.tk-scroll { width: calc(var(--ws) * 1em); }
+.tk-chumash { font-size: calc(var(--k) * 1em); width: calc(var(--wc) * 1em); }
 .tk .ln { display: flex; justify-content: space-between; align-items: baseline; column-gap: 1.6em; white-space: nowrap; height: calc(var(--pitch) * 1em); line-height: calc(var(--pitch) * 1em);
   width: calc(100% / var(--sx, 1)); transform: scaleX(var(--sx, 1)); transform-origin: right center; }
 .tk-chumash .ln { height: calc(var(--pitch) * 1em / var(--k)); line-height: calc(var(--pitch) * 1em / var(--k)); }
@@ -137,16 +137,12 @@ body[data-view="read"][data-layout="columns"] main { max-width: 1360px; }
 .tk .hf.solo > .fr { flex: 1 1 auto; justify-content: space-between; }
 .tk .ln.open .fr { flex: none; justify-content: flex-start; }
 .tk .w.out { opacity: .3; }
+.tk .vn { padding: 0 0 0 .2em; }
 .tk.measure .ln, .tk.measure .hf, .tk.measure .fr { width: max-content; flex: none; justify-content: flex-start; transform: none; }
-.tk-margin .ln { justify-content: flex-start; align-items: center; gap: .3em; }
-.tk-vn { font: 600 .4em/1 var(--ui); color: var(--muted); direction: ltr; unicode-bidi: isolate; }
-.tk-vn.ch { color: var(--accent); }
-.no-vn .tk-vn:not(.ch) { display: none; }
-.tk-al { font: 650 .38em/1 var(--ui); background: var(--gold-soft); color: var(--gold); border-radius: 999px; padding: .3em .55em; }
+.tk-al { font: 650 .38em/1 var(--ui); background: var(--gold-soft); color: var(--gold); border-radius: 999px; padding: .3em .55em; margin-inline-end: .25em; vertical-align: .55em; }
 @container (max-width: 640px) {
   .tk-spread { font-size: min(var(--text-size), calc((100cqw - 4px) / max(var(--ws), var(--k) * var(--wc)))); }
   .tk-row { flex-direction: column; }
-  .tk-margin { display: none; }
 }
 
 /* ---------- practice ---------- */
@@ -231,9 +227,8 @@ body[data-view="read"][data-layout="columns"] main { max-width: 1360px; }
   .heb p { orphans: 2; widows: 2; }
   .tikkun tr { break-inside: avoid; }
   .part-head { break-after: avoid; }
-  .tk-spread { break-inside: avoid; break-after: page; margin: 0 auto;
-    font-size: min(calc((100cqw - 4px) / (var(--ws) + var(--k) * var(--wc) + 4.4)), calc(8.6in / (42 * var(--pitch) + 2))); }
-  .tk-spread:last-child { break-after: auto; }
+  .tk-spread { break-inside: avoid; margin: 0 auto;
+    font-size: min(calc((100cqw - 4px) / (var(--ws) + var(--k) * var(--wc) + 1.8)), calc(8.6in / (42 * var(--pitch) + 2))); }
   .tk .w.out { opacity: .38; }
   .drill-line { break-inside: avoid; cursor: default; }
   .drill-line .ans { display: none !important; }
